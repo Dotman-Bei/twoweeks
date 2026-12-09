@@ -73,7 +73,7 @@ Skills: Solidity/DeFi, TypeScript/React, Python/ML.
 User pastes the Step 0 kickoff (idea-forge) in a fresh tab, model opus / effort max. In parallel (human-only, no kickoff): C1 faucet pre-checks, DoraHacks registration, Discord join.
 
 ## Open blockers
-0. **C1, the campaign's critical path: test funds.** Web faucet = 1 tUSD8/day and only if the receiving address holds ETH/USDT/USDC on Ethereum mainnet (pre-check: `https://faucet.qday.info/gasapi/eligibility?address=<test wallet>`); tQDAY tab 5 per 24h; Discord `/faucet` = 1 tQDAY + 5 tUSD8 once, reportedly needs a Discord account older than 30 days. No organiser reply visible. Fallback for development: the starter kit's anvil fork. Must be settled before Step 2 deploys anything; the brief must be designed for micro-amounts.
-1. Confirm you are registered on DoraHacks for this hackathon (page shows Unregister/Submit Build buttons; guide cannot see the account state) and a DoraHacks login works in your browser.
-2. Join the QDay Discord (https://discord.gg/bYPhjmrSfK), react ✅ in #verify; needed for the faucet and the starter-kit/announcement channels. Human action.
+0. ~~C1 test funds~~ **MOSTLY CLEARED 2026-12-09 ~16:05Z.** User claimed the Discord `/faucet` once (account old enough, ✅ done); guide verified on-chain via read-only RPC: test wallet holds **1.0 tQDAY + 5.0 tUSD8**, both faucet txs status 0x1 (block 5294053). The wallet address is deliberately not recorded in the repo. Budget is therefore tight: ~5 tUSD8 total (Discord is once per account/address; web tUSD8 faucet still needs a mainnet ETH/USDT/USDC balance, 1/day) and 1 tQDAY gas (web tQDAY tab gives 5 per 24h, top up there). Design and demo for micro-amounts; develop against the starter kit's anvil fork. Still open: no second funded address for a payer/payee split unless the web faucet qualifies one (user can pre-check `faucet.qday.info/gasapi/eligibility?address=`).
+1. ~~DoraHacks registration~~ **confirmed registered by the user 2026-12-09.**
+2. ~~Discord join + verify~~ **done by the user (faucet bot answered 2026-12-09 17:00 WAT).**
 3. `make` missing: starter kit Makefile targets unusable; plan raw commands.
