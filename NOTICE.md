@@ -17,3 +17,9 @@ at commit `e87bcff10fbaffcc920df658b2fdf79b4586b277` (MIT, © 2026 PQA Labs). Ke
 | OpenZeppelin Contracts | 5.1.0 | MIT | https://github.com/OpenZeppelin/openzeppelin-contracts |
 
 JavaScript dependencies carry their own licenses; run `pnpm licenses list` in the repo root to list them.
+
+## Design system
+
+The web app's visual system (`web/public/assets/`: `system.css`, `system.js`, motion files, icons and
+photographs the pages use) comes from [design-taste-frontend / taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT).
+Only these generated runtime files are in this repo; the skill itself is not.

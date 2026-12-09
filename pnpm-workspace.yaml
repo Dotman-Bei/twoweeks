@@ -2,3 +2,4 @@ packages:
   - packages/*
   - contracts
   - agent
+  - web
