@@ -56,6 +56,7 @@ Verified facts this design relies on (pack `sponsors/qday-chain.md`, `sponsors/q
 | D5 | `advanceWithSig` | Stays in `TwoWeeks.sol`, minimal. T4 covers replay (nonce), deadline expiry, wrong signer, wrong chainId/domain, and proves funds go only to the stream's worker (there is no recipient parameter). | user addition 2 |
 | D6 | Meaning of the policy "budget" | `committed` = escrow the policy has locked into streams and not had refunded. The cap bounds `committed`. Refunds and reclaims lower `committed`; wages actually paid stay counted forever. So hire → fire → rehire cannot exceed the cap (§3.3). | user addition 3 |
 | D7 | Gasless leaf | `withdraw` is permissionless and always pays the worker, so gasless withdraw needs no signature. Gasless advance uses `advanceWithSig`. The relayer route + UI is cut rung 1. | architect |
+| D9 | Design-skill assets in the repo | **A:** commit ONLY the skill's generated runtime assets (`system.css`, `system.js`, the motion files, and the photos/icons the pages actually use) under `web/public/assets/`, credited in `NOTICE.md` (design-taste-frontend / taste-skill, MIT). Never commit the skill's `SKILL.md`, `references/`, `scripts/`, `library/` or any doctrine. `scripts/check-repo-guard.mjs` runs in the T9, T10 and T11 gates. It fails if any file git would commit (`git ls-files --cached --others --exclude-standard`) is a `SKILL.md`, has a `references/`, `scripts/` or `library/` segment under `web/public/assets/`, has `design-taste-frontend` in its path, or lies outside `web/public/assets/` while being byte-identical to a file in `~/.claude/skills/design-taste-frontend/`. The T12 README credits the design system in one line. | user |
 | D8 | Demo roles | Deployer = owner = the funded wallet. LP, agent, Ada, Ben (and, only with rung 1, a relayer) are fresh addresses funded by transfer from it. | kickoff |
 
 ## 2. Architecture
@@ -225,7 +226,7 @@ There is no admin, no pause, no rate change, no recipient change and no notice c
 
 `_refuse(action, reason, target, amount)` does three things:
 1. `refusals += 1`.
-2. Emits `Refused(agent, uint8(action), uint8(reason), target, amount)`.
+2. Emits `Refused(agent, uint8(action), uint8(reason), target, value)`. `value` is the deposit (Hire), the stream id (GiveNotice, Reclaim), the amount (Sweep), the new threshold (SetThreshold), or 0.
 3. If `!frozen && refusals >= refusalThreshold`, sets `frozen = true` and emits `AgentFrozen(agent, refusals)`.
 
 It changes nothing else, and the call returns normally (`hire` returns 0, the others return false).
@@ -247,7 +248,7 @@ It changes nothing else, and the call returns normally (`hire` returns 0, the ot
 event Funded(bytes32 indexed fundingId, uint256 amount);
 event Hired(uint256 indexed streamId, address indexed worker, uint256 rate, uint64 notice, uint256 deposit);
 event NoticeRequested(uint256 indexed streamId, address indexed by, uint256 refund);
-event Refused(address indexed agent, uint8 indexed action, uint8 reason, address target, uint256 amount);
+event Refused(address indexed agent, uint8 indexed action, uint8 reason, address target, uint256 value);
 event AgentFrozen(address indexed agent, uint256 refusals);
 event AgentUnfrozen(address indexed agent);
 event AgentRevoked(address indexed agent);
@@ -284,7 +285,10 @@ Pinned: viem `2.57.12`, wagmi `2.19.5`, `@rainbow-me/rainbowkit` `2.2.11`, next 
 - `errors.ts`: `explainError(errorName, args)` → plain language, for every core error, every
   policy error and every refusal reason (e.g. `NoticeBelowMin` → "This agent can't offer less notice than the owner allows").
 - `feed.ts`: `getAuditFeed(client, deployment, fromBlock, toBlock)` → `FeedItem[]` sorted by
-  (block, logIndex), using the kit's `getLogsChunked` (step ≤ 1000) over every event in §3.
+  (block, logIndex). It chunks `eth_getLogs` exactly like the kit's `getLogsChunked` (step ≤ `MAX_LOG_RANGE` = 1000,
+  sequential), but in one request per chunk across both addresses and every event in §3.
+- `parse.ts` (added by T7): the deterministic instruction parser of §4.2. It lives in the SDK so the agent CLI and the
+  rung-6 console share one parser.
 
 ### 4.2 `agent/` (`pnpm agent "<instruction>"`)
 
@@ -421,7 +425,7 @@ build tasks": 11 executor build tasks, 2 human-gated operations tasks, and 6 cut
 
 | Id | Task | Depends on | Effort / tier | human_gate |
 |---|---|---|---|---|
-| T1 | Scaffold the monorepo from the kit @ e87bcff (credit kept, Checkout removed, packages renamed) | — | low / fast | no |
+| T1 | Scaffold the monorepo from the kit @ e87bcff (credit kept, Checkout removed); Solidity deps via pnpm (OZ 5.1.0 from npm, forge-std from GitHub at the kit's pinned commit), no git submodules | — | low / standard | no |
 | T2 | `TwoWeeks.sol` streams: create, topUp, giveNotice, reclaim, withdraw, views, unit tests | T1 | xhigh / top | no |
 | T3 | Advance pool: liquidity, advance, advanceWithSig, unit tests | T2 | xhigh / top | no |
 | T4 | Fuzz + invariant suite (incl. D5 signature cases) | T3, T5 | high / top | no |
