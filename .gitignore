@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: every .env file, except examples
+.env*
+!.env.example
+!**/.env.example
+
+# foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# local deployments and runs (only the Aevum 44005 files are committed)
+deployments/31337*.json
+deployments/440050*.json
+
+# design-taste-frontend working folders (never the skill itself)
+.taste-skill/
+web/.taste-skill/
+web/shots/
+shots/
+
+.DS_Store

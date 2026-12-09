@@ -1,0 +1,33 @@
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+script = "script"
+libs = ["node_modules"]
+# Aevum runs the Shanghai EVM: no MCOPY, TSTORE/TLOAD or blob opcodes. Never raise this.
+solc_version = "0.8.24"
+evm_version = "shanghai"
+optimizer = true
+optimizer_runs = 200
+remappings = [
+  "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+  "forge-std/=node_modules/forge-std/src/",
+]
+# pnpm links packages into the repo-root node_modules/.pnpm store; let solc read them there.
+allow_paths = ["../node_modules"]
+fs_permissions = [{ access = "read-write", path = "../deployments" }]
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 64
+depth = 64
+fail_on_revert = true
+
+[rpc_endpoints]
+aevum = "https://rpc-test.qday.info"
+fork = "http://127.0.0.1:8555"
+
+[fmt]
+line_length = 110

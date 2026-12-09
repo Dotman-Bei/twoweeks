@@ -1,0 +1,10 @@
+{
+  "name": "contracts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "devDependencies": {
+    "@openzeppelin/contracts": "5.1.0",
+    "forge-std": "github:foundry-rs/forge-std#3b20d60d14b343ee4f908cb8079495c07f5e8981"
+  }
+}

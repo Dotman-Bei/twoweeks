@@ -1,0 +1,24 @@
+{
+  "name": "twoweeks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Per-second tUSD8 salary streams on QDay Aevum where firing only starts an escrowed notice period.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "check:shanghai": "node tools/check-shanghai.mjs contracts/out"
+  },
+  "pnpm": {
+    "overrides": {
+      "@base-org/account": "2.2.0",
+      "ws@>=8.0.0 <8.21.0": "^8.21.0"
+    },
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
