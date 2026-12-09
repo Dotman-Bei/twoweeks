@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "agent": "pnpm --filter agent cli",
     "typecheck": "pnpm -r typecheck",
     "check:shanghai": "node tools/check-shanghai.mjs contracts/out"
   },
