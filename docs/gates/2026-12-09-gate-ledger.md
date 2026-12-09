@@ -55,8 +55,8 @@ Status: pending | approved | done (evidence) | declined | blocked.
 
 | # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
 |---|---|---|---|---|---|---|---|
-| G1 | **Create the five burner wallets** (owner/deployer, LP, agent, Ada, Ben), ops:8 step 1. Also local prep: `pnpm install --frozen-lockfile` and `forge build` in the clone (no chain). | A | preflight | Bash: `cast wallet new --number 5 --json` **piped straight into** a `node` writer that fills `agent/.env` (`OWNER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `LP_PRIVATE_KEY`, `ADA_PRIVATE_KEY`, `BEN_PRIVATE_KEY`, plus `RPC_URL`, `CHAIN_ID=44005` from `.env.example`). Only the 5 **public addresses** reach stdout. `git check-ignore` is re-checked immediately before the write. No Foundry keystore: the scripts read the env file, and later `cast`/`forge` calls pass `--private-key "$OWNER_PRIVATE_KEY"` from the sourced file, so the value never appears in the command text. | — | Testnet burners only. The single copy of the keys is `C:\dev\twoweeks-ops\agent\.env`: losing it strands the leftover test funds (no real value). | pending |
-| G2 | **You fund the burner owner** from your MetaMask on Aevum testnet (chain 44005): **2.5 tUSD8 + 0.4 tQDAY**. tUSD8 = `0x456569838f1d43009A91ebA4263147Afd7233483`. | C (for me) | preflight | I give you the exact owner address (printed by G1), then verify arrival read-only: `cast balance` and `cast call … balanceOf`. | **Yours:** two transfers in your own wallet. I never touch it. | Your keys never leave MetaMask. The transfers are the only thing that leaves your main wallet. | pending (needs G1) |
+| G1 | **Create the five burner wallets** (owner/deployer, LP, agent, Ada, Ben), ops:8 step 1. Also local prep: `pnpm install --frozen-lockfile` and `forge build` in the clone (no chain). | A | preflight | Bash: `cast wallet new --number 5 --json` **piped straight into** a `node` writer that fills `agent/.env` (`OWNER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `LP_PRIVATE_KEY`, `ADA_PRIVATE_KEY`, `BEN_PRIVATE_KEY`, plus `RPC_URL`, `CHAIN_ID=44005` from `.env.example`). Only the 5 **public addresses** reach stdout. `git check-ignore` is re-checked immediately before the write. No Foundry keystore: the scripts read the env file, and later `cast`/`forge` calls pass `--private-key "$OWNER_PRIVATE_KEY"` from the sourced file, so the value never appears in the command text. | — | Testnet burners only. The single copy of the keys is `C:\dev\twoweeks-ops\agent\.env`: losing it strands the leftover test funds (no real value). | **done** (see evidence) |
+| G2 | **You fund the burner owner** from your MetaMask on Aevum testnet (chain 44005): **2.5 tUSD8 + 0.4 tQDAY**. tUSD8 = `0x456569838f1d43009A91ebA4263147Afd7233483`. | C (for me) | preflight | Send to the burner owner **`0x82Df9c520594Af0e8789eE8Eb72285F39d8DC3E4`**. I verify arrival read-only, with `cast balance` and `cast call … balanceOf`. | **Yours:** two transfers in your own wallet. I never touch it. | Your keys never leave MetaMask. The transfers are the only thing that leaves your main wallet. | pending (needs G1) |
 | G3 | **Fund the roles from the burner owner**, ops:8 step 2: LP 0.03, agent 0.05, Ada 0.03, Ben 0.01 tQDAY; LP 0.5 tUSD8 (`transfer`, 500000 units). Legacy transactions. | A | preflight | Bash: 5× `cast send --legacy --private-key "$OWNER_PRIVATE_KEY"` (from the sourced `agent/.env`), then read-only balance checks for each role. | — | Testnet; 5 `status 1` receipts expected. Hashes recorded here. | pending (needs G2) |
 | G4 | **Deploy TwoWeeks + HiringPolicy to Aevum**, ops:8 step 3, spec §7 defaults (FEE_BPS 100, BUDGET 1.2, MAX_RATE 0.002/s, MIN_NOTICE 300 s, EXPIRY 14 days, 3 strikes). | A | preflight | Bash, `contracts/`: first a **simulation without `--broadcast`**, then `OWNER=… AGENT=… LP=… forge script script/Deploy.s.sol --rpc-url aevum --private-key "$OWNER_PRIVATE_KEY" --sender $OWNER --broadcast --legacy --slow`. Writes `deployments/44005.json`. `git rev-parse HEAD` is recorded as the deploy commit. The broadcast cache (`contracts/broadcast/`) is git-ignored and never committed. | — | Testnet; ≈0.005 tQDAY. A used deployment cannot be rerun (spec §7). | pending (needs G3) |
 | G5 | **Scripted run on Aevum**, ops:8 step 4: `pnpm --filter agent e2e` (≈7 min). Must end `E2E PASS` and write `deployments/44005-run.json`. | A | preflight | Bash (background run, then read the log). No `git pull` between G4 and G5, so the run's recorded `deployCommit` equals the deploy commit. | — | Peak 1.85 tUSD8 in the contracts. If it fails midway: G6, then redeploy (G4) and rerun (G5); each retry is a fresh consent from you. | pending (needs G4) |
@@ -96,3 +96,21 @@ Status: pending | approved | done (evidence) | declined | blocked.
 ## Evidence log
 
 *(append per gate: date/time UTC, tx hashes, addresses, env-var names, never values)*
+
+### G1: done, 2026-12-09 (user go: "run gate 1")
+
+- `git check-ignore agent/.env` → ignored (`.gitignore:8 .env*`); no prior `agent/.env` existed (writer opens it with `wx`, never overwrites).
+- `cast wallet new --number 5 --json` piped directly into a node writer: keys went to `agent/.env` only; stdout carried the addresses alone.
+- Env-var names written (values never shown): `OWNER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `LP_PRIVATE_KEY`, `ADA_PRIVATE_KEY`, `BEN_PRIVATE_KEY`, plus `RPC_URL`, `CHAIN_ID` (from `.env.example`) and the public `OWNER`, `AGENT`, `LP`, `ADA`, `BEN` addresses.
+- Burner public addresses:
+
+  | Role | Address |
+  |---|---|
+  | owner / deployer | `0x82Df9c520594Af0e8789eE8Eb72285F39d8DC3E4` |
+  | agent | `0x9c5a2BEef45c7A442957bBB045bDaDf33917C18b` |
+  | LP | `0x90bE8b6F22b4aF22cC828d055844dcA106a353f4` |
+  | Ada | `0xD2182Cf565B0E53d024E8215932D5844772e8cf9` |
+  | Ben | `0x2ef5157858178DBC7Ba289539FF28bE266Ee0A3A` |
+
+- Verified: each stored key derives its listed address (viem `privateKeyToAccount`, 5/5 OK); `git status --short agent/` is empty; the owner's Aevum balance is 0 (fresh).
+- Local prep: `pnpm install --frozen-lockfile` done (pnpm 10.8.1); `forge build` rc 0.
