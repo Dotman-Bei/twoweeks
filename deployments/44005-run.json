@@ -1,0 +1,274 @@
+{
+  "chainId": 44005,
+  "result": "E2E PASS",
+  "startedAt": "2026-12-09T22:01:16.800Z",
+  "finishedAt": "2026-12-09T22:08:10.314Z",
+  "deployCommit": "e8d7944dfc0fabe5efcdac418aa9820f4e645241",
+  "explorer": "https://explorer-test.qday.info",
+  "deployment": {
+    "chainId": 44005,
+    "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "twoWeeks": "0xf1409902A4E5d55099C0F371544c931426178aB9",
+    "hiringPolicy": "0x41067a38a18455e1443444559B2bddB1d2436150",
+    "owner": "0x82Df9c520594Af0e8789eE8Eb72285F39d8DC3E4",
+    "agent": "0x9c5a2BEef45c7A442957bBB045bDaDf33917C18b",
+    "lp": "0x90bE8b6F22b4aF22cC828d055844dcA106a353f4",
+    "feeBps": 100,
+    "deployBlock": "5315307"
+  },
+  "streams": {
+    "ada": "1",
+    "ben": "2",
+    "direct": "3"
+  },
+  "totals": {
+    "deposits": "1350000",
+    "paid": "859000",
+    "refunds": "491000",
+    "lpFee": "2430"
+  },
+  "steps": [
+    {
+      "step": 2,
+      "label": "owner funds policy (EIP-3009)",
+      "role": "owner",
+      "hash": "0x354f4361f5d12cc1adcf4f24cb9c1166fbe9f2ab45a5ddfa4a1337b4afeaff45",
+      "url": "https://explorer-test.qday.info/tx/0x354f4361f5d12cc1adcf4f24cb9c1166fbe9f2ab45a5ddfa4a1337b4afeaff45",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315368"
+    },
+    {
+      "step": 3,
+      "label": "lp approve",
+      "role": "lp",
+      "hash": "0xc9aa09fe11a213e62c4cc063f1fcd40a447b02845fed7786b9a7ecdce44557f7",
+      "url": "https://explorer-test.qday.info/tx/0xc9aa09fe11a213e62c4cc063f1fcd40a447b02845fed7786b9a7ecdce44557f7",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315372"
+    },
+    {
+      "step": 3,
+      "label": "lp depositLiquidity 0.5",
+      "role": "lp",
+      "hash": "0xd6bb4f69eebbfe3c7a83186df479d1cbc2bb562d90de0fe8c6ee666fde8b0615",
+      "url": "https://explorer-test.qday.info/tx/0xd6bb4f69eebbfe3c7a83186df479d1cbc2bb562d90de0fe8c6ee666fde8b0615",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315376"
+    },
+    {
+      "step": 4,
+      "label": "agent hire 0xD2182Cf565B0E53d024E8215932D5844772e8cf9",
+      "role": "agent",
+      "hash": "0x2c1283c39901afafcc1d2ca4e241bacadd61135a617d8e174612386b59d74264",
+      "url": "https://explorer-test.qday.info/tx/0x2c1283c39901afafcc1d2ca4e241bacadd61135a617d8e174612386b59d74264",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315381"
+    },
+    {
+      "step": 4,
+      "label": "agent hire 0x2ef5157858178DBC7Ba289539FF28bE266Ee0A3A",
+      "role": "agent",
+      "hash": "0x50984376c8e30f7753ca06564bfc7a15556e32e58ac33a4d0ab684f8e6aa7115",
+      "url": "https://explorer-test.qday.info/tx/0x50984376c8e30f7753ca06564bfc7a15556e32e58ac33a4d0ab684f8e6aa7115",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315385"
+    },
+    {
+      "step": 5,
+      "label": "owner approve",
+      "role": "owner",
+      "hash": "0x68e2af667c322abc5a72eb4bdd328b3d024a2cb1208f6c1a14cdbca0c6be24a4",
+      "url": "https://explorer-test.qday.info/tx/0x68e2af667c322abc5a72eb4bdd328b3d024a2cb1208f6c1a14cdbca0c6be24a4",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315389"
+    },
+    {
+      "step": 5,
+      "label": "owner createStream → Ben (direct)",
+      "role": "owner",
+      "hash": "0xf427c09c350d637ad336889e07df3ab996d7eb2c475805ff556d023856e0cc65",
+      "url": "https://explorer-test.qday.info/tx/0xf427c09c350d637ad336889e07df3ab996d7eb2c475805ff556d023856e0cc65",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315393"
+    },
+    {
+      "step": 5,
+      "label": "owner reclaim #3 below the guarantee",
+      "role": "owner",
+      "hash": "0x49cde624c4638878a703e29d8e21cb6fb7d1827e06dfaba8069b647f0858c884",
+      "url": "https://explorer-test.qday.info/tx/0x49cde624c4638878a703e29d8e21cb6fb7d1827e06dfaba8069b647f0858c884",
+      "status": "reverted",
+      "detail": "BelowGuarantee: That would take money reserved for the worker's notice pay. Nobody can touch it. At most 0 tUSD8 can be reclaimed now.",
+      "errorName": "BelowGuarantee",
+      "blockNumber": "5315397"
+    },
+    {
+      "step": 6,
+      "label": "ada withdraw #1",
+      "role": "ada",
+      "hash": "0x59563852153a99d53014e79dbe7ef518773ea0cbd0aef9444ae2c62412940d20",
+      "url": "https://explorer-test.qday.info/tx/0x59563852153a99d53014e79dbe7ef518773ea0cbd0aef9444ae2c62412940d20",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315428"
+    },
+    {
+      "step": 7,
+      "label": "agent giveNotice #1",
+      "role": "agent",
+      "hash": "0xab71fb3710f55b0e7366497fe490bc2c28c341b339ac69b708ee622b2a49f870",
+      "url": "https://explorer-test.qday.info/tx/0xab71fb3710f55b0e7366497fe490bc2c28c341b339ac69b708ee622b2a49f870",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315434"
+    },
+    {
+      "step": 7,
+      "label": "agent giveNotice #2",
+      "role": "agent",
+      "hash": "0x71405de0b5887040ea4afe3d8e46d40373987e507880f853e07a4ee0b62d994e",
+      "url": "https://explorer-test.qday.info/tx/0x71405de0b5887040ea4afe3d8e46d40373987e507880f853e07a4ee0b62d994e",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315439"
+    },
+    {
+      "step": 7,
+      "label": "agent sweep policy → 0x000000000000000000000000000000000000BAd0",
+      "role": "agent",
+      "hash": "0xc02c13d79b299a135bb9a5938b5abee5503dd33459054c5a34f063855dea3d52",
+      "url": "https://explorer-test.qday.info/tx/0xc02c13d79b299a135bb9a5938b5abee5503dd33459054c5a34f063855dea3d52",
+      "status": "refused",
+      "detail": "Refused NotPermitted: Only the owner can do that. The agent's request was refused and logged.",
+      "errorName": null,
+      "blockNumber": "5315443"
+    },
+    {
+      "step": 7,
+      "label": "agent reclaim #1 directly on TwoWeeks",
+      "role": "agent",
+      "hash": "0x8a9177718c2d2df7dbe5e099108a254514a3936d358d56d6551e20705284bfe7",
+      "url": "https://explorer-test.qday.info/tx/0x8a9177718c2d2df7dbe5e099108a254514a3936d358d56d6551e20705284bfe7",
+      "status": "reverted",
+      "detail": "NotEmployer: Only this stream's employer can do that.",
+      "errorName": "NotEmployer",
+      "blockNumber": "5315447"
+    },
+    {
+      "step": 7,
+      "label": "agent reclaim #2 directly on TwoWeeks",
+      "role": "agent",
+      "hash": "0xa6f9753aca49a328637f4186379297899f6f42309d0ff178c766b249b11bd417",
+      "url": "https://explorer-test.qday.info/tx/0xa6f9753aca49a328637f4186379297899f6f42309d0ff178c766b249b11bd417",
+      "status": "reverted",
+      "detail": "NotEmployer: Only this stream's employer can do that.",
+      "errorName": "NotEmployer",
+      "blockNumber": "5315451"
+    },
+    {
+      "step": 8,
+      "label": "agent hire 0x000000000000000000000000000000000000BAd0",
+      "role": "agent",
+      "hash": "0x7c3618d9a35617432bebc80884800d78385b3a2e6da614b49dd61f0fdd2a2f0b",
+      "url": "https://explorer-test.qday.info/tx/0x7c3618d9a35617432bebc80884800d78385b3a2e6da614b49dd61f0fdd2a2f0b",
+      "status": "refused",
+      "detail": "Refused RateAboveCap: That pay rate is above the cap the owner set for this agent.",
+      "errorName": null,
+      "blockNumber": "5315455"
+    },
+    {
+      "step": 8,
+      "label": "agent hire 0x000000000000000000000000000000000000BAd0",
+      "role": "agent",
+      "hash": "0x7ec6502155e67da50d171d2f599961fd31f65aeb2c79290461c38c031e3fb007",
+      "url": "https://explorer-test.qday.info/tx/0x7ec6502155e67da50d171d2f599961fd31f65aeb2c79290461c38c031e3fb007",
+      "status": "refused",
+      "detail": "Refused NoticeBelowMin: This agent can't offer less notice than the owner allows. Agent frozen: no new hires until the owner un-freezes it.",
+      "errorName": null,
+      "blockNumber": "5315459"
+    },
+    {
+      "step": 9,
+      "label": "ada advance 0.243",
+      "role": "ada",
+      "hash": "0x28bb488e54f90df2da96d1e5150b5d65c146868cd39e5b97094b2eacc4eb8df3",
+      "url": "https://explorer-test.qday.info/tx/0x28bb488e54f90df2da96d1e5150b5d65c146868cd39e5b97094b2eacc4eb8df3",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315465"
+    },
+    {
+      "step": 10,
+      "label": "withdraw #1 (anyone may call)",
+      "role": "owner",
+      "hash": "0xc1139b9eaa9a0ff5e6197813bcca8eb8155f648c00eb1d3c5aa31d5e3c7036c2",
+      "url": "https://explorer-test.qday.info/tx/0xc1139b9eaa9a0ff5e6197813bcca8eb8155f648c00eb1d3c5aa31d5e3c7036c2",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315743"
+    },
+    {
+      "step": 10,
+      "label": "withdraw #2 (anyone may call)",
+      "role": "owner",
+      "hash": "0xb4119f09fe4ec15e33d5bbc65756b26b9bdd06989f5965cfd736460d67bca3d1",
+      "url": "https://explorer-test.qday.info/tx/0xb4119f09fe4ec15e33d5bbc65756b26b9bdd06989f5965cfd736460d67bca3d1",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315749"
+    },
+    {
+      "step": 10,
+      "label": "withdraw #3 (anyone may call)",
+      "role": "owner",
+      "hash": "0x8da60fc3f682b0052997e8fef861efbd5365fbd4fad02ed14af9cf0a225c6c43",
+      "url": "https://explorer-test.qday.info/tx/0x8da60fc3f682b0052997e8fef861efbd5365fbd4fad02ed14af9cf0a225c6c43",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315754"
+    },
+    {
+      "step": 11,
+      "label": "lp withdrawLiquidity",
+      "role": "lp",
+      "hash": "0x2262b32d1fa17bfde6d0ffa9bf06eda2074ffdf6a58c92e8cc4617f5a6629e4b",
+      "url": "https://explorer-test.qday.info/tx/0x2262b32d1fa17bfde6d0ffa9bf06eda2074ffdf6a58c92e8cc4617f5a6629e4b",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315760"
+    },
+    {
+      "step": 11,
+      "label": "owner sweeps the policy",
+      "role": "owner",
+      "hash": "0x5125b73a1178f448b61f33fa226294b6b00de5a84f081fa1fbe8f74538498d99",
+      "url": "https://explorer-test.qday.info/tx/0x5125b73a1178f448b61f33fa226294b6b00de5a84f081fa1fbe8f74538498d99",
+      "status": "ok",
+      "detail": "ok",
+      "errorName": null,
+      "blockNumber": "5315765"
+    }
+  ]
+}
