@@ -60,7 +60,7 @@ Status: pending | approved | done (evidence) | declined | blocked.
 | G3 | **Fund the roles from the burner owner**, ops:8 step 2: LP 0.03, agent 0.05, Ada 0.03, Ben 0.01 tQDAY; LP 0.5 tUSD8 (`transfer`, 500000 units). Legacy transactions. | A | preflight | Bash: 5× `cast send --legacy --private-key "$OWNER_PRIVATE_KEY"` (from the sourced `agent/.env`), then read-only balance checks for each role. | — | Testnet; 5 `status 1` receipts expected. Hashes recorded here. | **done** (see evidence) |
 | G4 | **Deploy TwoWeeks + HiringPolicy to Aevum**, ops:8 step 3, spec §7 defaults (FEE_BPS 100, BUDGET 1.2, MAX_RATE 0.002/s, MIN_NOTICE 300 s, EXPIRY 14 days, 3 strikes). | A | preflight | Bash, `contracts/`: first a **simulation without `--broadcast`**, then `OWNER=… AGENT=… LP=… forge script script/Deploy.s.sol --rpc-url aevum --private-key "$OWNER_PRIVATE_KEY" --sender $OWNER --broadcast --legacy --slow`. Writes `deployments/44005.json`. `git rev-parse HEAD` is recorded as the deploy commit. The broadcast cache (`contracts/broadcast/`) is git-ignored and never committed. | — | Testnet; ≈0.005 tQDAY. A used deployment cannot be rerun (spec §7). | **done** (see evidence) |
 | G5 | **Scripted run on Aevum**, ops:8 step 4: `pnpm --filter agent e2e` (≈7 min). Must end `E2E PASS` and write `deployments/44005-run.json`. | A | preflight | Bash (background run, then read the log). No `git pull` between G4 and G5, so the run's recorded `deployCommit` equals the deploy commit. | — | Peak 1.85 tUSD8 in the contracts. If it fails midway: G6, then redeploy (G4) and rerun (G5); each retry is a fresh consent from you. | **done** (see evidence) |
-| G6 | **Recycle**, ops:8 step 5: `pnpm --filter agent recycle`. Must end `RECYCLE DONE`. | A | preflight | Bash. Returns the LP/agent/Ada/Ben tUSD8 and tQDAY to the burner owner. | — | Testnet; leftovers stay in the burner owner for a Demo Day re-run (14 Dec). | pending (needs G5) |
+| G6 | **Recycle**, ops:8 step 5: `pnpm --filter agent recycle`. Must end `RECYCLE DONE`. | A | preflight | Bash. Returns the LP/agent/Ada/Ben tUSD8 and tQDAY to the burner owner. | — | Testnet; leftovers stay in the burner owner for a Demo Day re-run (14 Dec). | **done** (see evidence) |
 | G7 | **Evidence gate + commit + push**, ops:8 step 6–7: the manifest's `node -e …` check must print `AEVUM RUN OK <n> txs <commit>`. Commit `deployments/44005.json` + `deployments/44005-run.json` with message `chore(deploy): Aevum testnet deployment and scripted-run evidence`, then `git pull --rebase` and push. | A | preflight | Bash, `git`. Before the commit: `git status` must show only those two files staged; `contracts/broadcast/` and `agent/.env` must not appear. | — | None (public addresses + tx hashes only). Afterwards the orchestrator pulls, re-runs the gate and marks ops:8 done. | pending (needs G6) |
 
 ### Closing: listed only, not runnable in this pass
@@ -180,3 +180,19 @@ Balances after: owner 0.279853617 tQDAY / 2.0 tUSD8; agent 0.05 / 0; LP 0.03 / 0
 | 10 | withdraw #3 | ok | [`0x8da60fc3…c6c43`](https://explorer-test.qday.info/tx/0x8da60fc3f682b0052997e8fef861efbd5365fbd4fad02ed14af9cf0a225c6c43) |
 | 11 | lp withdrawLiquidity | ok | [`0x2262b32d…29e4b`](https://explorer-test.qday.info/tx/0x2262b32d1fa17bfde6d0ffa9bf06eda2074ffdf6a58c92e8cc4617f5a6629e4b) |
 | 11 | owner sweeps the policy | ok | [`0x5125b73a…98d99`](https://explorer-test.qday.info/tx/0x5125b73a1178f448b61f33fa226294b6b00de5a84f081fa1fbe8f74538498d99) |
+
+### G6: done, 2026-12-09
+
+- `pnpm --filter agent recycle`, exit 0, last line **`RECYCLE DONE`**.
+
+| Return | Tx |
+|---|---|
+| LP → owner 0.50243 tUSD8 | [`0xc3b6997d…41906`](https://explorer-test.qday.info/tx/0xc3b6997dcb6d67bda447b2848b27ca98a8fa3fa0da4b9bbb0b8df92a1e541906) |
+| LP → owner 0.0296764428 tQDAY | [`0x4d37c404…269e5`](https://explorer-test.qday.info/tx/0x4d37c40402dfc691909b0b8272c50b469f56bca85a527a3429e8dc3a4ff269e5) |
+| Ada → owner 0.35157 tUSD8 | [`0x30fed276…9751c`](https://explorer-test.qday.info/tx/0x30fed276b5d7c85c0410cf8b16402f443c0f6ccf172982bd2d9ef97c64c9751c) |
+| Ada → owner 0.0296638368 tQDAY | [`0xc610a4fd…bf694`](https://explorer-test.qday.info/tx/0xc610a4fd5a587fa74714666c277a5cc7fd06ab6a8338797b107dd1115e4bf694) |
+| Ben → owner 0.505 tUSD8 | [`0xce338ae5…b97e2`](https://explorer-test.qday.info/tx/0xce338ae5b6c2c6cd8085f991ba615bdec56eeeec42b78c3ff7b81c85027b97e2) |
+| Ben → owner 0.0099262204 tQDAY | [`0xfb808fbb…f9aef`](https://explorer-test.qday.info/tx/0xfb808fbbbcee1055c45195d4650d0faf3d8e3002ff28a018fb4c6d6727ef9aef) |
+| agent → owner 0.0488309504 tQDAY | [`0x0a6a1e51…9dc86`](https://explorer-test.qday.info/tx/0x0a6a1e51dc7f9205cc39bf7ab0f07219d7c4f8146b6944c96462abbe90d9dc86) |
+
+- Read-back after: burner owner **2.5 tUSD8** (2500000) + 0.393647427 tQDAY; each role 0.0000042 tQDAY dust (the gas reserve) and 0 tUSD8; TwoWeeks and HiringPolicy hold 0 tUSD8. Total ops:8 cost ≈ 0.0064 tQDAY in gas; no tUSD8 lost.
