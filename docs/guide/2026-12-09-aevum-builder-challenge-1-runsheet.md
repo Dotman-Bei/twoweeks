@@ -16,6 +16,7 @@ Guide seat: claude-sonnet-5-5 · standard · high. Started 2026-12-09 15:20 UTC 
 
 ## Project repo
 - `Dotman-Bei/aevum-builder-challenge-1-2026` (private). Created by the guide 2026-12-09 per `references/repo-bootstrap.md` (event-named; idea-forge Step 4 will rename it to the project slug, record the rename here). Local clone: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\aevum-builder-challenge-1-2026` (sibling of the kit).
+- **RENAMED by idea-forge Step 4 (2026-12-09): `Dotman-Bei/twoweeks` (private, default branch main; description = the one-line solution).** Local folder keeps the old name `aevum-builder-challenge-1-2026` (open workspace); origin points at twoweeks. **Every kickoff REPO field = `Dotman-Bei/twoweeks`.** Old name redirects.
 - Commit identity pinned LOCALLY to `Dotman-Bei <140025488+Dotman-Bei@users.noreply.github.com>`. Global git email is the personal Gmail, so any other clone (e.g. a no-space build clone) must set the noreply identity before its first commit.
 - **Path hazard:** the clone path contains a space ("VIBE CODE"). A prior campaign's Node tool broke on it. This stack also has the starter kit's Makefile and Foundry/pnpm; `make` is NOT installed on this machine. Architect must plan raw `forge`/`pnpm` commands (no `make`) and add a stack row that probes a spaced path; if it fails, build from a no-space clone.
 - Flip to public only at Step 3, consent-gated (DoraHacks requires a public GitHub link).
@@ -58,11 +59,14 @@ Skills: Solidity/DeFi, TypeScript/React, Python/ML.
 | Hard backstop | 11 Dec 06:00 | 05:00 |
 | **DEADLINE** | **11 Dec 09:00** | **08:00** |
 
+## Calendar-fit call (2026-12-09 ~16:40Z / 17:40 WAT, after the brief)
+**Fits, with conditions.** ~38.3h to deadline, ~35 min ahead of schedule. Scope is 3 must-haves (notice-stream contract = the longest pole and security-sensitive, advance pool, bounded agent) + a landing page and app (design-taste gate) + scripted run + README + demo. That is bigger than a plain streaming app. Conditions handed to the architect: ≤ ~12 build tasks; a contracts → deploy script → scripted-run vertical slice that is green before any UI task, so the scripted run alone satisfies "interface or script" if the UI lags; an explicit cut ladder (gasless worker actions, optional LLM/AgentIdentity garnish, LP-screen polish, landing sections beyond hero + how-it-works, audit-feed filters) built as leaf tasks; every deploy / fund-transfer / key / Vercel / repo-public task `human_gate: true`. Hard checkpoint: Step 2 GREEN by 10 Dec 10:00 WAT or the cut ladder fires.
+
 ## Step status
 | Step | Status | Artifact | Verified | Seat settings it ran at |
 |---|---|---|---|---|
 | 0a | **done** | docs/resources/2026-12-09-aevum-builder-challenge-1/ (commit 1e2dfea: INDEX, event, tracks, prior-art with all 114 builds, sponsors/qday + qday-chain + qday-starter-kit + qday-aa-identity-pqc) + docs/tollgate/2026-12-09-tollgate.md (e982487) | 2026-12-09 15:55Z guide: pulled, tree clean, noreply identity on every commit; event/criteria text matches the live page read by the guide word for word; deadline epoch + 8 tracks + one-track-per-BUIDL re-read from the live DoraHacks API; bundler.qday.info answers chain 0xabe5 + EntryPoint v0.7; EntryPoint (16,035 B), tUSD8 proxy and AgentIdentity proxy have code on Aevum. INDEX gaps read (Discord, submit form, faucet FAQ, live docs site) | claude-opus-5-5 · effort high |
-| 0 | pending | docs/idea-forge/*-brief.md | — | — |
+| 0 | **done** | docs/idea-forge/2026-12-09-twoweeks-brief.md (commits fc4d512, 75c183e; 381 lines) | 2026-12-09 16:35Z guide: pulled, tree clean, noreply identity on every commit; rename to twoweeks verified via gh (private, description set); all sections present incl. Feasibility notes with pack-transcribed addresses/limits; Core Requirements of Payroll and Vesting quoted verbatim and mapped; out-of-scope list honours every avoided dependency; emitted architect block DOCS names brief + pack + tollgate + event URL | claude-opus-5-5 · effort max (user-set per kickoff) |
 | 1 | pending | docs/superpowers/{specs,plans}/ + manifest.json + docs/gates/submission-draft.md | — | — |
 | 3 pre | pending | docs/gates/*-gate-ledger.md | — | — |
 | 2 | pending | task commits | — | — |
@@ -70,7 +74,7 @@ Skills: Solidity/DeFi, TypeScript/React, Python/ML.
 | 3 close | pending | ledger + submission | — | — |
 
 ## Next action
-User pastes the Step 0 kickoff (idea-forge) in a fresh tab, model opus / effort max. In parallel (human-only, no kickoff): C1 faucet pre-checks, DoraHacks registration, Discord join.
+User pastes the Step 1 kickoff (architect) in a fresh tab, model opus / effort xhigh. Idea: **TwoWeeks** (notice-period salary streams + risk-free advances + a bounded AI hiring agent; track Payroll and Vesting).
 
 ## Open blockers
 0. ~~C1 test funds~~ **MOSTLY CLEARED 2026-12-09 ~16:05Z.** User claimed the Discord `/faucet` once (account old enough, ✅ done); guide verified on-chain via read-only RPC: test wallet holds **1.0 tQDAY + 5.0 tUSD8**, both faucet txs status 0x1 (block 5294053). The wallet address is deliberately not recorded in the repo. Budget is therefore tight: ~5 tUSD8 total (Discord is once per account/address; web tUSD8 faucet still needs a mainnet ETH/USDT/USDC balance, 1/day) and 1 tQDAY gas (web tQDAY tab gives 5 per 24h, top up there). Design and demo for micro-amounts; develop against the starter kit's anvil fork. Still open: no second funded address for a payer/payee split unless the web faucet qualifies one (user can pre-check `faucet.qday.info/gasapi/eligibility?address=`).
