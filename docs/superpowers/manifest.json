@@ -1,0 +1,799 @@
+{
+  "project": "twoweeks",
+  "spec": "docs/superpowers/specs/2026-12-09-twoweeks-design.md",
+  "subsystems": [
+    "contracts",
+    "ops",
+    "web",
+    "ship",
+    "cut-ladder"
+  ],
+  "tasks": [
+    {
+      "id": "contracts:1",
+      "subsystem": "contracts",
+      "title": "Scaffold the monorepo from the starter kit",
+      "plan": "docs/superpowers/plans/2026-12-09-contracts.md",
+      "depends_on": [],
+      "effort": "low",
+      "files": {
+        "create": [
+          "package.json",
+          "pnpm-workspace.yaml",
+          "pnpm-lock.yaml",
+          ".gitignore",
+          "LICENSE",
+          "NOTICE.md",
+          "tools/check-shanghai.mjs",
+          "deployments/.gitkeep",
+          "contracts/package.json",
+          "contracts/foundry.toml",
+          "contracts/src/mocks/MockUSD8.sol",
+          "contracts/src/interfaces/IERC3009.sol",
+          "contracts/test/Signing.sol",
+          "packages/aevum/package.json",
+          "packages/aevum/src/index.ts",
+          "packages/aevum/src/chain.ts",
+          "packages/aevum/src/contracts.ts",
+          "packages/aevum/src/eip3009.ts",
+          "packages/aevum/src/logs.ts",
+          "packages/aevum/src/anvil.ts"
+        ],
+        "modify": [],
+        "test": [
+          "contracts/test/Smoke.t.sol"
+        ]
+      },
+      "provides": [
+        "repo scaffold (pnpm workspace, contracts Foundry project, packages/aevum)",
+        "MockUSD8",
+        "IERC3009",
+        "Signing"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "cd contracts && forge build && forge test --match-path test/Smoke.t.sol && node ../tools/check-shanghai.mjs out",
+        "expect": "PASS. `forge test` reports `1 passed; 0 failed`, and the last line is `✓ <n> bytecode blobs checked: Shanghai-safe.`"
+      },
+      "commit": "chore: scaffold TwoWeeks monorepo from aevum-starter-kit e87bcff",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:2",
+      "subsystem": "contracts",
+      "title": "`TwoWeeks.sol`: streams, escrowed notice, withdraw, advance pool",
+      "plan": "docs/superpowers/plans/2026-12-09-contracts.md",
+      "depends_on": [
+        "contracts:1"
+      ],
+      "effort": "xhigh",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/src/TwoWeeks.sol"
+        ],
+        "modify": [],
+        "test": [
+          "contracts/test/TwoWeeks.t.sol"
+        ]
+      },
+      "provides": [
+        "TwoWeeks contract"
+      ],
+      "requires": [
+        "repo scaffold (pnpm workspace, contracts Foundry project, packages/aevum)",
+        "MockUSD8"
+      ],
+      "gate": {
+        "run": "cd contracts && forge build && forge test --match-path test/TwoWeeks.t.sol && node ../tools/check-shanghai.mjs out",
+        "expect": "PASS. `forge test` reports `18 passed; 0 failed`, and the last line is `✓ <n> bytecode blobs checked: Shanghai-safe.`"
+      },
+      "commit": "feat(contracts): TwoWeeks notice-escrow salary streams",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:3",
+      "subsystem": "contracts",
+      "title": "Advance pool: liquidity, advances, pool-first repayment, signed advance",
+      "plan": "docs/superpowers/plans/2026-12-09-contracts.md",
+      "depends_on": [
+        "contracts:2"
+      ],
+      "effort": "xhigh",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "contracts/src/TwoWeeks.sol"
+        ],
+        "test": [
+          "contracts/test/TwoWeeksAdvance.t.sol"
+        ]
+      },
+      "provides": [
+        "TwoWeeks advance path verified"
+      ],
+      "requires": [
+        "TwoWeeks contract",
+        "MockUSD8"
+      ],
+      "gate": {
+        "run": "cd contracts && forge build && forge test --match-path \"test/TwoWeeks*.t.sol\" && node ../tools/check-shanghai.mjs out",
+        "expect": "PASS. `27 passed; 0 failed` across 2 suites (18 + 9); the last line is `✓ <n> bytecode blobs checked: Shanghai-safe.`"
+      },
+      "commit": "test(contracts): advance pool, pool-first repayment and signed advance",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:4",
+      "subsystem": "contracts",
+      "title": "Fuzz + invariant suite (conservation, no credit risk, budget cap, signed-advance safety)",
+      "plan": "docs/superpowers/plans/2026-12-09-contracts.md",
+      "depends_on": [
+        "contracts:3",
+        "contracts:5"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "contracts/src/TwoWeeks.sol",
+          "contracts/src/HiringPolicy.sol"
+        ],
+        "test": [
+          "contracts/test/invariant/TwoWeeksHandler.sol",
+          "contracts/test/invariant/TwoWeeksInvariant.t.sol",
+          "contracts/test/invariant/PolicyHandler.sol",
+          "contracts/test/invariant/PolicyInvariant.t.sol",
+          "contracts/test/AdvanceSig.t.sol",
+          "contracts/test/PolicyFuzz.t.sol"
+        ]
+      },
+      "provides": [
+        "invariant suite"
+      ],
+      "requires": [
+        "TwoWeeks contract",
+        "HiringPolicy contract",
+        "MockUSD8"
+      ],
+      "gate": {
+        "run": "cd contracts && forge build && forge test && node ../tools/check-shanghai.mjs out",
+        "expect": "PASS. Every suite is `ok` and the summary shows `0 failed` (Smoke, TwoWeeks, TwoWeeksAdvance, HiringPolicy, AdvanceSig, PolicyFuzz, TwoWeeksInvariant, PolicyInvariant). The last line is `✓ <n> bytecode blobs checked: Shanghai-safe.` A failing invariant is a real finding: fix the contract against the spec, never weaken the invariant."
+      },
+      "commit": "test(contracts): conservation, no-credit-risk, budget-cap invariants and signed-advance fuzz",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:5",
+      "subsystem": "contracts",
+      "title": "`HiringPolicy.sol`: the AI hiring agent's bounded employer contract",
+      "plan": "docs/superpowers/plans/2026-12-09-contracts.md",
+      "depends_on": [
+        "contracts:3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/src/HiringPolicy.sol"
+        ],
+        "modify": [],
+        "test": [
+          "contracts/test/HiringPolicy.t.sol"
+        ]
+      },
+      "provides": [
+        "HiringPolicy contract"
+      ],
+      "requires": [
+        "TwoWeeks contract",
+        "IERC3009",
+        "Signing",
+        "MockUSD8"
+      ],
+      "gate": {
+        "run": "cd contracts && forge build && forge test --match-path test/HiringPolicy.t.sol && node ../tools/check-shanghai.mjs out",
+        "expect": "PASS. `14 passed; 0 failed`; the last line is `✓ <n> bytecode blobs checked: Shanghai-safe.`"
+      },
+      "commit": "feat(contracts): HiringPolicy with logged refusals and circuit breaker",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ops:6",
+      "subsystem": "ops",
+      "title": "Deploy script + `@twoweeks/sdk`",
+      "plan": "docs/superpowers/plans/2026-12-09-ops.md",
+      "depends_on": [
+        "contracts:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "contracts/script/Deploy.s.sol",
+          "packages/twoweeks/package.json",
+          "packages/twoweeks/tsconfig.json",
+          "packages/twoweeks/src/index.ts",
+          "packages/twoweeks/src/abi.ts",
+          "packages/twoweeks/src/deployments.ts",
+          "packages/twoweeks/src/node.ts",
+          "packages/twoweeks/src/math.ts",
+          "packages/twoweeks/src/format.ts",
+          "packages/twoweeks/src/errors.ts",
+          "packages/twoweeks/src/feed.ts"
+        ],
+        "modify": [
+          "pnpm-lock.yaml"
+        ],
+        "test": [
+          "contracts/test/Deploy.t.sol",
+          "packages/twoweeks/test/abi.test.ts",
+          "packages/twoweeks/test/math.test.ts",
+          "packages/twoweeks/test/format.test.ts",
+          "packages/twoweeks/test/errors.test.ts",
+          "packages/twoweeks/test/feed.test.ts"
+        ]
+      },
+      "provides": [
+        "Deploy.s.sol",
+        "@twoweeks/sdk"
+      ],
+      "requires": [
+        "TwoWeeks contract",
+        "HiringPolicy contract",
+        "MockUSD8",
+        "repo scaffold (pnpm workspace, contracts Foundry project, packages/aevum)"
+      ],
+      "gate": {
+        "run": "cd contracts && forge build && forge test --match-path test/Deploy.t.sol && cd .. && pnpm --filter @twoweeks/sdk test && pnpm --filter @twoweeks/sdk typecheck",
+        "expect": "PASS. forge reports `3 passed; 0 failed`; vitest reports `Test Files  5 passed (5)` and 0 failed; `tsc --noEmit` prints nothing and exits 0."
+      },
+      "commit": "feat(ops): deploy script and @twoweeks/sdk (abi, math, errors, feed)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ops:7",
+      "subsystem": "ops",
+      "title": "Hiring agent CLI, parser, executor and the scripted fork run",
+      "plan": "docs/superpowers/plans/2026-12-09-ops.md",
+      "depends_on": [
+        "ops:6"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "packages/twoweeks/src/parse.ts",
+          "agent/package.json",
+          "agent/tsconfig.json",
+          "agent/.env.example",
+          "agent/src/config.ts",
+          "agent/src/execute.ts",
+          "agent/src/cli.ts",
+          "agent/src/e2e.ts",
+          "agent/src/recycle.ts",
+          "scripts/e2e-fork.sh"
+        ],
+        "modify": [
+          "packages/twoweeks/src/index.ts",
+          "pnpm-workspace.yaml",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "test": [
+          "packages/twoweeks/test/parse.test.ts",
+          "agent/test/config.test.ts"
+        ]
+      },
+      "provides": [
+        "instruction parser (parseInstruction)",
+        "agent CLI (pnpm agent)",
+        "scripted run (agent e2e + scripts/e2e-fork.sh)"
+      ],
+      "requires": [
+        "@twoweeks/sdk",
+        "Deploy.s.sol"
+      ],
+      "gate": {
+        "run": "pnpm --filter @twoweeks/sdk test && pnpm --filter agent test && pnpm --filter agent typecheck && bash scripts/e2e-fork.sh",
+        "expect": "PASS. Both vitest runs report 0 failed; `tsc` prints nothing; the run prints steps 1–13 (step 5 shows one `reverted · BelowGuarantee`, step 7 shows two `reverted · NotEmployer` and one `refused`, step 8 two `refused`, the last of them with `Agent frozen`), and the last line is `E2E PASS`. The fork needs internet access to `https://rpc-test.qday.info`."
+      },
+      "commit": "feat(agent): deterministic hiring agent CLI and the scripted fork run",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ops:8",
+      "subsystem": "ops",
+      "title": "Aevum testnet run (keys, funding, deploy, evidence)",
+      "plan": "docs/superpowers/plans/2026-12-09-ops.md",
+      "depends_on": [
+        "ops:7"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "deployments/44005.json",
+          "deployments/44005-run.json"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "Aevum deployment + run evidence (deployments/44005*.json)"
+      ],
+      "requires": [
+        "scripted run (agent e2e + scripts/e2e-fork.sh)",
+        "Deploy.s.sol"
+      ],
+      "gate": {
+        "run": "node -e \"const r=require('./deployments/44005-run.json');const d=require('./deployments/44005.json');const bad=r.steps.filter(s=>s.status==='reverted').map(s=>s.errorName).sort().join(',');if(r.chainId!==44005||d.chainId!==44005||r.result!=='E2E PASS'||bad!=='BelowGuarantee,NotEmployer,NotEmployer'||!r.steps.every(s=>/^https:\\/\\/explorer-test\\.qday\\.info\\/tx\\/0x[0-9a-f]{64}$/.test(s.url)))process.exit(1);console.log('AEVUM RUN OK',r.steps.length,'txs',r.deployCommit)\"",
+        "expect": "PASS, one line `AEVUM RUN OK <n> txs <commit>`."
+      },
+      "commit": "chore(deploy): Aevum testnet deployment and scripted-run evidence",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:9",
+      "subsystem": "web",
+      "title": "Web app shell, read-only stream list and the worker view (`/app`)",
+      "plan": "docs/superpowers/plans/2026-12-09-web.md",
+      "depends_on": [
+        "ops:6"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "web/package.json",
+          "web/next.config.ts",
+          "web/tsconfig.json",
+          "web/.env.example",
+          "web/src/app/layout.tsx",
+          "web/src/app/providers.tsx",
+          "web/src/app/globals.css",
+          "web/src/app/tokens.css",
+          "web/src/app/page.tsx",
+          "web/src/app/app/page.tsx",
+          "web/src/components/Header.tsx",
+          "web/src/components/Icons.tsx",
+          "web/src/components/StreamList.tsx",
+          "web/src/components/WorkerView.tsx",
+          "web/src/components/TxButton.tsx",
+          "web/src/lib/env.ts",
+          "web/src/lib/network.tsx",
+          "web/src/lib/wagmi.ts",
+          "web/src/lib/errors.ts",
+          "web/src/lib/chain.ts",
+          "web/src/lib/useChainClock.ts",
+          "web/src/lib/useAuditFeed.ts",
+          "web/src/lib/useStreams.ts",
+          "web/src/lib/useWrite.ts",
+          "web/public/assets/",
+          "scripts/check-repo-guard.mjs"
+        ],
+        "modify": [
+          "pnpm-workspace.yaml",
+          "NOTICE.md",
+          "pnpm-lock.yaml"
+        ],
+        "test": []
+      },
+      "provides": [
+        "web app shell (/app, chain hooks, useWrite)",
+        "worker view",
+        "design system tokens (web/src/app/tokens.css)",
+        "repo guard (scripts/check-repo-guard.mjs)"
+      ],
+      "requires": [
+        "@twoweeks/sdk",
+        "repo scaffold (pnpm workspace, contracts Foundry project, packages/aevum)"
+      ],
+      "gate": {
+        "run": "pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. `REPO GUARD: PASS (<n> files checked)`, and the gate's last line is `GATE: PASS`. Then confirm every line of SKILL.md §5 (the checklist) holds for `/app` and say so in your report, with the deal and any waiver."
+      },
+      "commit": "feat(web): app shell, read-only stream list and worker view",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:10",
+      "subsystem": "web",
+      "title": "Owner controls, LP pool and the audit feed (`/app`)",
+      "plan": "docs/superpowers/plans/2026-12-09-web.md",
+      "depends_on": [
+        "web:9"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/components/OwnerView.tsx",
+          "web/src/components/PoolView.tsx",
+          "web/src/components/AuditFeed.tsx",
+          "web/src/lib/usePolicy.ts"
+        ],
+        "modify": [
+          "web/src/app/app/page.tsx",
+          "web/src/app/globals.css",
+          "web/public/assets/"
+        ],
+        "test": []
+      },
+      "provides": [
+        "owner view",
+        "LP view",
+        "audit feed view"
+      ],
+      "requires": [
+        "web app shell (/app, chain hooks, useWrite)",
+        "@twoweeks/sdk",
+        "repo guard (scripts/check-repo-guard.mjs)",
+        "design system tokens (web/src/app/tokens.css)"
+      ],
+      "gate": {
+        "run": "pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. `REPO GUARD: PASS (<n> files checked)` and the gate's last line is `GATE: PASS`; report the §5 checklist result."
+      },
+      "commit": "feat(web): owner controls, LP pool and plain-language audit feed",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:11",
+      "subsystem": "web",
+      "title": "Landing page `/` (hero + how it works)",
+      "plan": "docs/superpowers/plans/2026-12-09-web.md",
+      "depends_on": [
+        "web:9"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/components/landing/Hero.tsx",
+          "web/src/components/landing/HowItWorks.tsx",
+          "web/public/share.jpg"
+        ],
+        "modify": [
+          "web/src/app/page.tsx",
+          "web/src/app/layout.tsx",
+          "web/src/app/globals.css",
+          "web/public/assets/"
+        ],
+        "test": []
+      },
+      "provides": [
+        "landing page (/)"
+      ],
+      "requires": [
+        "web app shell (/app, chain hooks, useWrite)",
+        "design system tokens (web/src/app/tokens.css)",
+        "repo guard (scripts/check-repo-guard.mjs)"
+      ],
+      "gate": {
+        "run": "pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/index.html --root out",
+        "expect": "PASS. `REPO GUARD: PASS (<n> files checked)` and the gate's last line is `GATE: PASS`; report the deal, waivers and the §5 checklist result."
+      },
+      "commit": "feat(web): landing page with hero and how-it-works",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship:12",
+      "subsystem": "ship",
+      "title": "README (R2-contract-protocol v1)",
+      "plan": "docs/superpowers/plans/2026-12-09-ship.md",
+      "depends_on": [
+        "ops:7",
+        "web:10",
+        "web:11"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [
+        "README.md (R2-contract-protocol v1)"
+      ],
+      "requires": [
+        "scripted run (agent e2e + scripts/e2e-fork.sh)",
+        "owner view",
+        "landing page (/)"
+      ],
+      "gate": {
+        "run": "$want = @('# TwoWeeks','## Demo','## What it does','## Quickstart','## Built at Aevum Builder Challenge #1','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^```') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: README (R2-contract-protocol v1) with run evidence and TBD-post-build lines",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship:13",
+      "subsystem": "ship",
+      "title": "Vercel deploy and public repository",
+      "plan": "docs/superpowers/plans/2026-12-09-ship.md",
+      "depends_on": [
+        "ops:8",
+        "ship:12"
+      ],
+      "effort": "low",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "live URL + public repo"
+      ],
+      "requires": [
+        "Aevum deployment + run evidence (deployments/44005*.json)",
+        "README.md (R2-contract-protocol v1)"
+      ],
+      "gate": {
+        "run": "gh repo view Dotman-Bei/twoweeks --json visibility --jq .visibility && curl -fsS -o /dev/null -w \"%{http_code}\\n\" \"$LIVE_URL/app\"",
+        "expect": "PASS, two lines: `PUBLIC` and `200` (set `LIVE_URL` to the Vercel production URL first)."
+      },
+      "commit": "chore(release): live on Vercel, repository public",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": true,
+      "status": "pending"
+    },
+    {
+      "id": "cut-ladder:14",
+      "subsystem": "cut-ladder",
+      "title": "Rung 1: gasless relayer for withdraw and signed advance",
+      "plan": "docs/superpowers/plans/2026-12-09-cut-ladder.md",
+      "depends_on": [
+        "ops:7",
+        "web:10"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "agent/src/relay-rules.ts",
+          "agent/src/relayer.ts",
+          "web/src/lib/useRelay.ts"
+        ],
+        "modify": [
+          "agent/package.json",
+          "agent/.env.example",
+          "web/src/components/WorkerView.tsx",
+          "web/.env.example"
+        ],
+        "test": [
+          "agent/test/relay-rules.test.ts"
+        ]
+      },
+      "provides": [
+        "gasless relayer (agent/src/relayer.ts)"
+      ],
+      "requires": [
+        "worker view",
+        "agent CLI (pnpm agent)",
+        "@twoweeks/sdk"
+      ],
+      "gate": {
+        "run": "pnpm --filter agent test && pnpm --filter agent typecheck && pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. vitest 0 failed, `tsc` silent, `REPO GUARD: PASS (<n> files checked)`, and the gate's last line is `GATE: PASS`."
+      },
+      "commit": "feat(relayer): gasless withdraw and signed advance (rung 1)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "cut-ladder:15",
+      "subsystem": "cut-ladder",
+      "title": "Rung 2: optional LLM front-end for the agent + agent identity card",
+      "plan": "docs/superpowers/plans/2026-12-09-cut-ladder.md",
+      "depends_on": [
+        "ops:7",
+        "web:10"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "agent/src/llm.ts",
+          "web/src/components/AgentCard.tsx"
+        ],
+        "modify": [
+          "agent/src/cli.ts",
+          "agent/.env.example",
+          "web/src/components/OwnerView.tsx"
+        ],
+        "test": [
+          "agent/test/llm.test.ts"
+        ]
+      },
+      "provides": [
+        "LLM instruction front-end (AGENT_LLM)"
+      ],
+      "requires": [
+        "instruction parser (parseInstruction)",
+        "agent CLI (pnpm agent)",
+        "owner view"
+      ],
+      "gate": {
+        "run": "pnpm --filter agent test && pnpm --filter agent typecheck && pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. vitest 0 failed, `tsc` silent, `REPO GUARD: PASS (<n> files checked)`, and the gate's last line is `GATE: PASS`."
+      },
+      "commit": "feat(agent): optional LLM front-end and agent identity card (rung 2)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "cut-ladder:16",
+      "subsystem": "cut-ladder",
+      "title": "Rung 3: LP screen polish",
+      "plan": "docs/superpowers/plans/2026-12-09-cut-ladder.md",
+      "depends_on": [
+        "web:10"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "web/src/lib/usePoolStats.ts"
+        ],
+        "modify": [
+          "web/src/components/PoolView.tsx"
+        ],
+        "test": []
+      },
+      "provides": [
+        "LP screen polish"
+      ],
+      "requires": [
+        "LP view",
+        "audit feed view"
+      ],
+      "gate": {
+        "run": "pnpm --filter web typecheck && pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. `tsc` silent, `REPO GUARD: PASS (<n> files checked)`, and the gate's last line is `GATE: PASS`."
+      },
+      "commit": "feat(web): LP pool stats (rung 3)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "cut-ladder:17",
+      "subsystem": "cut-ladder",
+      "title": "Rung 4: landing sections beyond hero + how it works",
+      "plan": "docs/superpowers/plans/2026-12-09-cut-ladder.md",
+      "depends_on": [
+        "web:11"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/components/landing/Guarantee.tsx",
+          "web/src/components/landing/BoundedAgent.tsx",
+          "web/src/components/landing/Proof.tsx"
+        ],
+        "modify": [
+          "web/src/app/page.tsx",
+          "web/public/assets/"
+        ],
+        "test": []
+      },
+      "provides": [
+        "landing sections (guarantee, bounded agent, proof)"
+      ],
+      "requires": [
+        "landing page (/)"
+      ],
+      "gate": {
+        "run": "pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/index.html --root out",
+        "expect": "PASS. `REPO GUARD: PASS (<n> files checked)` and the gate's last line is `GATE: PASS`."
+      },
+      "commit": "feat(web): landing sections for the guarantee, the bounded agent and on-chain proof (rung 4)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "cut-ladder:18",
+      "subsystem": "cut-ladder",
+      "title": "Rung 5: audit-feed filters",
+      "plan": "docs/superpowers/plans/2026-12-09-cut-ladder.md",
+      "depends_on": [
+        "web:10"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "web/src/lib/feedFilters.ts"
+        ],
+        "modify": [
+          "web/src/components/AuditFeed.tsx"
+        ],
+        "test": []
+      },
+      "provides": [
+        "audit feed filters"
+      ],
+      "requires": [
+        "audit feed view"
+      ],
+      "gate": {
+        "run": "pnpm --filter web typecheck && pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. `tsc` silent, `REPO GUARD: PASS (<n> files checked)`, and the gate's last line is `GATE: PASS`."
+      },
+      "commit": "feat(web): audit-feed filters (rung 5)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "cut-ladder:19",
+      "subsystem": "cut-ladder",
+      "title": "Rung 6: read-only agent console in `/app` (simulation only)",
+      "plan": "docs/superpowers/plans/2026-12-09-cut-ladder.md",
+      "depends_on": [
+        "ops:7",
+        "web:10"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "packages/twoweeks/src/predict.ts",
+          "web/src/components/AgentConsole.tsx"
+        ],
+        "modify": [
+          "packages/twoweeks/src/index.ts",
+          "web/src/app/app/page.tsx"
+        ],
+        "test": [
+          "packages/twoweeks/test/predict.test.ts"
+        ]
+      },
+      "provides": [
+        "read-only agent console"
+      ],
+      "requires": [
+        "instruction parser (parseInstruction)",
+        "owner view",
+        "audit feed view"
+      ],
+      "gate": {
+        "run": "pnpm --filter @twoweeks/sdk test && pnpm --filter web build && node scripts/check-repo-guard.mjs && cd web && node \"$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs\" out/app.html --root out",
+        "expect": "PASS. vitest 0 failed, `REPO GUARD: PASS (<n> files checked)`, and the gate's last line is `GATE: PASS`."
+      },
+      "commit": "feat(web): read-only agent console with eth_call simulation (rung 6)",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    }
+  ]
+}
