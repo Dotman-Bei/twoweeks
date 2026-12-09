@@ -6,7 +6,7 @@ Guide seat: claude-sonnet-5-5 · standard · high. Started 2026-12-09 15:20 UTC 
 - **Name / URL:** Aevum Builder Challenge #1 — https://dorahacks.io/hackathon/qday/detail (DoraHacks; single page carries rules, prizes, criteria; no separate tracks page). Host: QDay (https://qday.io/). Virtual. Tags: AI, Stablecoin, Payments, Post-Quantum. Platform tech: Solidity, Foundry.
 - **Deadline:** **2026-12-11 08:00 UTC = 09:00 WAT** (page: "2026/12/11 09:00 (UTC+1)"; description: "11 Dec, 16:00 HKT (08:00 UTC): Submissions close"). Read live 2026-12-09 15:21 UTC: ~40h 40m left.
 - **After submit:** judging 12–14 Dec; **14 Dec Demo Day: top-5 finalists give a 3–5 min live video-call presentation** (user must be free); winners 15 Dec 14:00 HKT (06:00 UTC = 07:00 WAT).
-- **Prizes (USDT):** 1st $800 · 2nd $500 · 3rd $200 (pool $1,500). Winners/participants also get a fast track into the QDay mainnet builder program (mainnet launch Feb). No sponsor tracks: one leaderboard, QDay is host and sole sponsor.
+- **Prizes (USDT):** 1st $800 · 2nd $500 · 3rd $200 (pool $1,500). Winners/participants also get a fast track into the QDay mainnet builder program (mainnet launch Feb). **Correction 2026-12-09 (0a pack):** the page hides them, but the hackathon defines **8 tracks** (one per BUIDL, `is_multi_tracks_allowed: false`, no per-track prizes, `bounties_count: 0`): Invoice Payments 34 builds · Decentralized Payments 26 · Native AI Assistants 23 · Confirmation of Payee 14 · Payroll and Vesting 6 · Open Innovation 5 · Crowdfunding 3 · Digital Ownership 3. One leaderboard; QDay is host and sole sponsor. Guide re-read the API live: tracks, `timeline_end` 1796976000 = 2026-12-11T08:00:00Z, matches.
 - **Task (verbatim gist):** "ship practical stablecoin payment related applications on the Aevum testnet ... using tUSD8. ... one end-to-end flow - including a smart contract, a simple interface or script, verified source code, and a short demo."
 - **Submission requires:** public GitHub link; demo video; Aevum blockchain integration evidence (smart contracts, ERC-8004, QDay dapps); live deployment (demo/prototype UI or Docker image); project documentation (problem, architecture, core workflows, tech list); no malicious code.
 - **Eligibility:** solo or team of 2–4 formed before the event; all code written inside the build window (16 Nov – 11 Dec); contracts on Aevum testnet with test tokens only.
@@ -22,7 +22,10 @@ Guide seat: claude-sonnet-5-5 · standard · high. Started 2026-12-09 15:20 UTC 
 - **KIT path correction:** kickoffs' `~/hackathons/build-system` does not exist on this machine. The kit is `C:\Users\bamig\Documents\VIBE CODE\Hackathons\build-system` (sibling of the project repo: `..\build-system`). Every kickoff's KIT line carries the real path.
 
 ## Tollgate
-- Report: not yet created. Step 0a's Stage 0 creates it (0a is planned).
+- Report: `docs/tollgate/2026-12-09-tollgate.md` (Step 0a Stage 0, commit e982487). Verdicts: **0a CLEAR · 0 CLEAR · 1 CLEAR · 2 CLEAR on kit rows, gated on C1 (testnet funds) before any deploy/tx task · 2.5 CLEAR on hard rows (row 6 computer-use FAIL: record via ffmpeg gfxcapture + Chrome tools; row 12 ElevenLabs absent) · 3 CLEAR pending its session card.**
+- Campaign rows: **C1 Aevum funds NOT PROBED (user action, hard for 2/2.5/3)** · C2 Foundry PASS in Git Bash only (not on PowerShell PATH) · C3 `make` FAIL (known, make-free commands in the pack) · C4 Go/liboqs FAIL, so `qday-pqc-sdk` is out of reach.
+- Routing: top=opus→claude-opus-5-5, standard=sonnet→claude-sonnet-5-5, fast=haiku→claude-haiku-5-5, effort per-spawn, no defeating env knobs; executor variants NOT installed in the project repo (throwaway-tab prompt before Step 2).
+- Kit checkout is 2 ahead / 0 behind origin (user's local faucet-playbook commits); not stale, not a blocker.
 - Guide pre-probe 2026-12-09 (informational, not the report): git 2.54 OK · gh OK (Dotman-Bei, scopes repo/workflow/delete_repo) · Node v22.23.4 (starter kit wants 22+) · pnpm 10.33.0 · forge/anvil/cast 1.7.1 · **make MISSING** · ffmpeg 9.0.2 (gyan essentials build; `gfxcapture` NOT yet verified, row 10 decides Step 2.5) · Python 3.12.3 + uv · 43 GB free on C: · CLAUDECODE=1 · CLAUDE_CODE_EFFORT_LEVEL / SUBAGENT_MODEL(_FORCE) unset · design-taste-frontend installed with scripts/gate.mjs · claude-in-chrome responded in the guide session (the extractor session must connect its own).
 - DoraHacks is behind an AWS WAF: plain curl returns a "Human Verification" page, so 0a MUST use the Chrome tools for the event page (the guide read it that way).
 
@@ -33,12 +36,14 @@ Skills: Solidity/DeFi, TypeScript/React, Python/ML.
 ## Strategy decisions
 - **Steps:** 0a (time-boxed 45 min), 0 idea-forge (45 min), 1 architect, 3-preflight (parallel with 2: Discord faucet, test wallet), 2 orchestrator, 2.5 demo-studio (conditional on tollgate row 10; else user records), 3-closing (Vercel deploy, repo public, DoraHacks submit). Mode: guided, not autopilot (runway 40h: the idea and spec gates need the user's judgment).
 - **Calendar fit:** fits, with the schedule below, only if the brief is scoped to ≤ ~8–10 plan tasks. Anything bigger does not fit.
-- **Track shortlist (lanes, one build must hit all):** see chat strategy message 2026-12-09.
-- **Risk appetite:** `safe-feasible` with one distinctive mechanic. Reasons in chat message.
+- **Track shortlist (revised after the pack; one track per BUIDL, track = label + minimum bar, not a prize pool):** (1) **Payroll and Vesting** (6 builds; streams with create / real-time withdraw / cancel; Solidity/DeFi fit; supported EOA + tUSD8 path; micro-amount demo suits scarce faucet funds), (2) **Digital Ownership** (3 builds; payment-triggered issuance/renewal/transfer/refund rules), (3) **Open Innovation** (5 builds; min bar is only an e2e tUSD8 flow + verified contracts, widest scope). Skipped: Native AI Assistants (23, needs an LLM + file parsing, demo-reliability risk), Invoice (34) and Decentralized Payments (26) crowded, Confirmation of Payee (ERC-8004 registry officially not live until Q1 2027).
+- **Themes idea-forge must treat as taken (pack prior-art.md):** agent allowance/spend-cap vaults (~35), exact-amount invoice + EIP-3009 receipt (~20), payee name directories (14+), escrow release (~10).
+- **Hard dependencies to avoid (pack):** ERC-4337 smart accounts (bundler live but unsupported, no Aevum paymaster), ERC-8004 registry (unverified AgentIdentity ERC-721 only), qday-pqc-sdk (no Go/Windows; PQ verify off-chain only), x402 facilitator (no URL). Supported path = EOA + tUSD8 (EIP-2612/EIP-3009) + starter-kit relayer.
+- **Risk appetite:** `safe-feasible` (kept after the pack). Reasons: differentiation is cheap in the sparse tracks, while the build risks are real (faucet scarcity, unsupported 4337, Shanghai EVM quirks, 38h clock); criteria 1-3 reward execution. User decides.
 - **Review mode for Step 2:** `autonomous` (overnight run; testnet-only funds; human gates still pause). Reasons in chat.
 - **Sponsor depth (QDay only):** deep = Aevum chain config + RPC/explorer limits, tUSD8 (permit + EIP-3009), starter-kit `Checkout.sol` + relayer + `packages/aevum`, ERC-4337 stack (qday-bundler, alto, demo-paymaster, kernel), ERC-8004 registries, qday-pqc-sdk, faucet + Discord verify flow, DoraHacks submit form fields, 114 existing builds (prior art). Shallow = everything else (whitepaper, staking, bridge, swap).
 
-## Schedule (WAT, UTC+1) — recorded 2026-12-09
+## Schedule (WAT, UTC+1) — recorded 2026-12-09 (0a finished ~16:50, ~35 min ahead of plan)
 | Block | WAT | UTC |
 |---|---|---|
 | Step 0a extract (cap 45 min) | 9 Dec 16:40–17:25 | 15:40–16:25 |
@@ -56,7 +61,7 @@ Skills: Solidity/DeFi, TypeScript/React, Python/ML.
 ## Step status
 | Step | Status | Artifact | Verified | Seat settings it ran at |
 |---|---|---|---|---|
-| 0a | pending | docs/resources/2026-12-09-aevum-builder-challenge-1/ + docs/tollgate/ | — | — |
+| 0a | **done** | docs/resources/2026-12-09-aevum-builder-challenge-1/ (commit 1e2dfea: INDEX, event, tracks, prior-art with all 114 builds, sponsors/qday + qday-chain + qday-starter-kit + qday-aa-identity-pqc) + docs/tollgate/2026-12-09-tollgate.md (e982487) | 2026-12-09 15:55Z guide: pulled, tree clean, noreply identity on every commit; event/criteria text matches the live page read by the guide word for word; deadline epoch + 8 tracks + one-track-per-BUIDL re-read from the live DoraHacks API; bundler.qday.info answers chain 0xabe5 + EntryPoint v0.7; EntryPoint (16,035 B), tUSD8 proxy and AgentIdentity proxy have code on Aevum. INDEX gaps read (Discord, submit form, faucet FAQ, live docs site) | claude-opus-5-5 · effort high |
 | 0 | pending | docs/idea-forge/*-brief.md | — | — |
 | 1 | pending | docs/superpowers/{specs,plans}/ + manifest.json + docs/gates/submission-draft.md | — | — |
 | 3 pre | pending | docs/gates/*-gate-ledger.md | — | — |
@@ -65,9 +70,10 @@ Skills: Solidity/DeFi, TypeScript/React, Python/ML.
 | 3 close | pending | ledger + submission | — | — |
 
 ## Next action
-User pastes the Step 0a kickoff (resource-extractor) in a fresh tab, model opus / effort high.
+User pastes the Step 0 kickoff (idea-forge) in a fresh tab, model opus / effort max. In parallel (human-only, no kickoff): C1 faucet pre-checks, DoraHacks registration, Discord join.
 
 ## Open blockers
+0. **C1, the campaign's critical path: test funds.** Web faucet = 1 tUSD8/day and only if the receiving address holds ETH/USDT/USDC on Ethereum mainnet (pre-check: `https://faucet.qday.info/gasapi/eligibility?address=<test wallet>`); tQDAY tab 5 per 24h; Discord `/faucet` = 1 tQDAY + 5 tUSD8 once, reportedly needs a Discord account older than 30 days. No organiser reply visible. Fallback for development: the starter kit's anvil fork. Must be settled before Step 2 deploys anything; the brief must be designed for micro-amounts.
 1. Confirm you are registered on DoraHacks for this hackathon (page shows Unregister/Submit Build buttons; guide cannot see the account state) and a DoraHacks login works in your browser.
 2. Join the QDay Discord (https://discord.gg/bYPhjmrSfK), react ✅ in #verify; needed for the faucet and the starter-kit/announcement channels. Human action.
 3. `make` missing: starter kit Makefile targets unusable; plan raw commands.
