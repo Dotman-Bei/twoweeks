@@ -149,9 +149,9 @@ Stream ids start at 1 (`nextStreamId` starts at 1). An id with `employer == addr
 | `depositLiquidity(uint256 amount)` | lp | `NotLp`; `ZeroAmount`; pulls tokens; `poolLiquidity += amount` |
 | `withdrawLiquidity(uint256 amount)` | lp | `NotLp`; `ZeroAmount`; `InsufficientLiquidity(poolLiquidity)` if `amount > poolLiquidity`; transfers to lp |
 
-**Views:** `getStream(uint256) returns (Stream)`, `endTime(uint256) returns (uint64)`,
+**Views:** `getStream(uint256) returns (Stream)`, `endTime(uint256) returns (uint256)`,
 `accrued(uint256)`, `pending(uint256)`, `withdrawable(uint256) returns (uint256 toWorker, uint256 toPool)`,
-`guaranteedEnd(uint256) returns (uint64)`, `guaranteedPay(uint256)`, `advanceCapacity(uint256)`,
+`guaranteedEnd(uint256) returns (uint256)`, `guaranteedPay(uint256)`, `advanceCapacity(uint256)`,
 `reclaimable(uint256)`, `advanceFee(uint256)`, `nonces(address)`, `poolLiquidity()`,
 `nextStreamId()`, `DOMAIN_SEPARATOR()`. All views revert `UnknownStream` on an unknown id.
 
@@ -180,8 +180,8 @@ There is no admin, no pause, no rate change, no recipient change and no notice c
 1. At creation `deposit ≥ rate × notice`, so `depletion ≥ start + notice`.
 2. Before notice, `reclaim` keeps `deposit − rate×(now − start) ≥ rate×notice`, so after it
    `depletion ≥ now + notice`. If unaccrued is already below the reserve, nothing is reclaimable.
-3. `giveNotice` at `t' ≥ t` sets `stopAt = t' + notice ≥ t + notice`. Its refund leaves
-   `deposit = rate × (end − start)`, so `end` is unchanged.
+3. `giveNotice` at `t' ≥ t` sets `stopAt = t' + notice ≥ t + notice`, so the new `end = min(t' + notice, depletion) ≥ min(t + notice, depletion)`:
+   `guaranteedEnd` never moves earlier. The refund leaves `deposit = rate × (end − start)`, so the depletion time then equals `end` and later calls see the same `end`.
 4. `topUp` only raises `deposit`. No function lowers `rate`, `notice` or `stopAt`, or changes `worker`.
 5. So the pay still to come from `t` onward is never below `guaranteedPay(t)`. An advance at `t`
    requires `owed ≤ guaranteedPay(t)` after collecting, and collections pay the pool first. So
@@ -232,7 +232,7 @@ It changes nothing else, and the call returns normally (`hire` returns 0, the ot
 
 | Function | Caller → outcome |
 |---|---|
-| `hire(address worker, uint256 rate, uint64 notice, uint256 deposit) returns (uint256 streamId)` | agent → checks in this order, the first failure is refused: `revoked`→Revoked, `frozen`→Frozen, `now ≥ expiry`→Expired, worker ∈ {0, owner, agent, policy, twoWeeks}→InvalidWorker, `rate == 0 \|\| notice == 0`→InvalidTerms, `rate > maxRate`→RateAboveCap, `notice < minNotice`→NoticeBelowMin, `deposit < rate×notice`→InvalidTerms, `committed + deposit > budget`→OverBudget, `token.balanceOf(this) < deposit`→InsufficientFunds; otherwise `forceApprove` + `twoWeeks.createStream`, record the id, `committed += deposit`, emit `Hired(streamId, worker, rate, notice, deposit)`. Any other caller → revert `NotAuthorized` |
+| `hire(address worker, uint256 rate, uint64 notice, uint256 deposit) returns (uint256 streamId)` | agent → checks in this order, the first failure is refused: `revoked`→Revoked, `frozen`→Frozen, `now ≥ expiry`→Expired, worker ∈ {0, owner, agent, policy, twoWeeks}→InvalidWorker, `rate == 0 \|\| notice == 0 \|\| notice > 365 days`→InvalidTerms, `rate > maxRate`→RateAboveCap, `notice < minNotice`→NoticeBelowMin, `deposit < rate×notice`→InvalidTerms (no overflow: rate ≤ maxRate and notice ≤ 365 days here), `deposit > budget − committed`→OverBudget (written this way so it cannot overflow), `token.balanceOf(this) < deposit`→InsufficientFunds; otherwise `forceApprove` + `twoWeeks.createStream`, record the id, `committed += deposit`, emit `Hired(streamId, worker, rate, notice, deposit)`. Any other caller → revert `NotAuthorized` |
 | `giveNotice(uint256 streamId) returns (bool)` | owner → `twoWeeks.giveNotice` (core errors bubble), `committed −= refund`, emit `NoticeRequested(streamId, msg.sender, refund)`. Agent → refused if `revoked`→Revoked, `now ≥ expiry`→Expired, `!isHired[id]` or `stopAt != 0` or `now ≥ endTime`→InvalidStream; **a freeze does not block it**; otherwise same as the owner. Others → `NotAuthorized` |
 | `sweep(address to, uint256 amount) returns (bool)` | owner → `ZeroAddress`/`ZeroAmount` checks, transfer (OZ reverts on insufficient balance), emit `Swept(to, amount)`. Agent → refused (Sweep, NotPermitted, to, amount). Others → `NotAuthorized` |
 | `reclaim(uint256 streamId, uint256 amount) returns (bool)` | owner → requires `isHired` (`UnknownStream` otherwise), `twoWeeks.reclaim` (errors bubble), `committed −= amount`, emit `EscrowReclaimed(streamId, amount)`. Agent → refused (Reclaim, NotPermitted). Others → `NotAuthorized` |
@@ -337,7 +337,7 @@ The run reads the deployment and then takes these steps, each printed as `step �
    strike 2). Then `hire 0x…bad0 at 0.001 tusd8/s notice 10s deposit 0.01` → refused
    (NoticeBelowMin, strike 3) → **AgentFrozen**.
 9. Ada calls `advance(amount)` ("Get my notice pay now") with
-   `amount = advanceCapacity − rate × 30` (a 30 s margin, because capacity shrinks every second after
+   `amount = max(0, advanceCapacity − rate × 30)` (skip the step and fail the run if it is 0) (a 30 s margin, because capacity shrinks every second after
    notice, so an exact-capacity tx would race the clock and revert `AdvanceTooLarge`). She receives
    amount − 1% fee. The web app's button uses the same margin.
 10. Wait until every stream has ended (fork: time warp; Aevum: real seconds, about 5 min).
@@ -347,7 +347,7 @@ The run reads the deployment and then takes these steps, each printed as `step �
 12. Assertions:
     - **Conservation from events:** Σ deposits (StreamCreated + ToppedUp) = Σ toWorker + Σ toPool
       + Σ refunds (NoticeGiven.refund + Reclaimed).
-    - The pool's final liquidity is 0.5 tUSD8 + fees.
+    - The LP's `withdrawLiquidity` amount in step 11 equals 0.5 tUSD8 + the advance fee (read `poolLiquidity()` before step 11).
     - `owed == 0` on every stream.
     - The policy is frozen, `committed` equals the sum of the remaining deposits, and the two
       `NotEmployer` and one `BelowGuarantee` txs have `receipt.status === "reverted"`.
@@ -365,13 +365,15 @@ The run reads the deployment and then takes these steps, each printed as `step �
   (`/checkout`, `/receipts`, `/activity`, `/docs`) and `lib/order.ts` are removed.
 - Env names: `NEXT_PUBLIC_NETWORKS` (`aevum` | `fork`), `NEXT_PUBLIC_TWOWEEKS_{AEVUM,FORK}`,
   `NEXT_PUBLIC_POLICY_{AEVUM,FORK}`, `NEXT_PUBLIC_DEPLOY_BLOCK_{AEVUM,FORK}`, `NEXT_PUBLIC_WC_PROJECT_ID`,
-  `NEXT_PUBLIC_REPO_URL`. Rung 1 only: `RELAYER_PRIVATE_KEY`, `RELAYER_DAILY_TX_LIMIT`, `TRUSTED_IP_HEADER`.
+  `NEXT_PUBLIC_REPO_URL`. Rung 1 only: web `NEXT_PUBLIC_RELAYER_URL`; relayer process (in `agent/.env`)
+  `RELAYER_PRIVATE_KEY`, `RELAYER_DAILY_TX_LIMIT`, `RELAYER_PORT`.
 - `/` landing: hero + how-it-works (the hire → stream → notice → advance → settle flow). More sections are rung 4.
 - `/app` works **read-only without a wallet** (judges): every stream is listed from `StreamCreated`
   logs; `?stream=<id>` focuses one. Views:
   - **Worker:** paid so far, a live per-second counter (client-computed from `math.ts` with a chain-time
     offset from the latest block), "guaranteed until <time>", Withdraw, and **Get my notice pay now**
-    (amount = capacity, fee and net previewed).
+    (amount = `max(0, capacity − rate × 30)`, the same 30 s margin as the scripted run; fee and net previewed;
+    the button is disabled at 0).
   - **Owner:** policy budget, committed, remaining, caps, expiry, strikes x/threshold, frozen/revoked
     badges; Revoke, Un-freeze, Set threshold, Give notice.
   - **LP:** liquidity, fee, deposit, withdraw. Polish is rung 3.
@@ -380,6 +382,25 @@ The run reads the deployment and then takes these steps, each printed as `step �
 - Every write shows pending → confirmed → failed with `explainError` text. Reads poll over HTTPS (no WS).
 - The visual system, typography, motion and the landing composition come only from design-taste-frontend.
   A UI task is accepted only when the skill's `scripts/gate.mjs` and its section-5 checklist pass.
+- **Design-skill consequences (from its SKILL.md §1, §4):**
+  - **Page kind = `software`** (a fintech app), so tech rules apply: the product's own UI as live HTML
+    in one `app-frame` on the landing, one effect, and one or two dealt moments.
+  - **Next.js builds a static export** (`output: "export"`, `images.unoptimized`), and the gate checks
+    the built page with `--root out`.
+  - **The site has one system:** T9 deals the palette, pairing and radius once and keeps the printed
+    `:root` block in `web/src/app/tokens.css`. T11 reuses it and deals only its hero and moments.
+  - **Every UI task's executor reads `~/.claude/skills/design-taste-frontend/SKILL.md` in full first.**
+    Its gate runs from `web/`: `pnpm build && node "$HOME/.claude/skills/design-taste-frontend/scripts/gate.mjs" out/<page>.html --root out`,
+    and the last line must be `GATE: PASS`.
+  - The task blocks give complete code for the data and transaction layer. The markup's classes and
+    tokens come from the skill's deal, which the plan cannot pre-fix because the deal is randomized by design.
+  - `.taste-skill/` and `shots/` are git-ignored. Waivers (at most 5, each with a reason) are allowed
+    only as the skill's `references/gate.md` says.
+- **Rung 1 under static export:** an `output: "export"` site has no API routes, so the gasless relayer
+  is a standalone Node server (`agent/src/relayer.ts`, `pnpm --filter agent relayer`) with the kit's
+  rails (only `TwoWeeks.withdraw` and `advanceWithSig`, `simulateContract` first, rate limits, legacy
+  txs, anvil keys refused on 44005). The UI shows the gasless toggle only when
+  `NEXT_PUBLIC_RELAYER_URL` is set.
 
 ## 5. Testing
 
@@ -413,7 +434,7 @@ build tasks": 11 executor build tasks, 2 human-gated operations tasks, and 6 cut
 | T11 | Web: landing `/` (hero + how-it-works) | T9 | medium / standard | no |
 | T12 | README (schema per `readme-schemas.md`, `TBD-post-build` lines) | T7, T10, T11 | medium / standard | no |
 | T13 | Vercel deploy + repo public | T8, T12 | low / top | **yes** |
-| L1 | rung 1: gasless relayer route (`/api/relay` for `withdraw` + `advanceWithSig`) + UI toggle | T10 | medium | no (the relayer key is only set by the human at T13) |
+| L1 | rung 1: gasless relayer (standalone `agent/src/relayer.ts` for `withdraw` + `advanceWithSig`) + UI toggle | T10 | medium | no (the code is built and tested on the fork with anvil keys; running it on 44005 with a real relayer key is a human step) |
 | L2 | rung 2: optional LLM brain behind `AGENT_LLM` + read-only AgentIdentity display | T7, T10 | medium | no |
 | L3 | rung 3: LP-screen polish | T10 | low | no |
 | L4 | rung 4: landing sections beyond hero + how-it-works | T11 | medium | no |
@@ -436,11 +457,17 @@ order 1 → 6 (rung 6 is built only if Step 2 is already green).
 
 Deploy parameters (env of `Deploy.s.sol`, same values on fork and Aevum): `FEE_BPS=100`,
 `BUDGET=1200000` (1.2 tUSD8), `MAX_RATE=2000` (0.002 tUSD8/s), `MIN_NOTICE=300`,
-`EXPIRY_SECONDS=604800` (7 days from deploy), `REFUSAL_THRESHOLD=3`, plus `OWNER`, `AGENT`, `LP` addresses.
+`EXPIRY_SECONDS=1209600` (14 days from deploy), `REFUSAL_THRESHOLD=3`, plus `OWNER`, `AGENT`, `LP` addresses.
 On the fork the roles are anvil dev accounts 0 (owner/deployer), 1 (agent), 2 (LP), 3 (Ada), 4 (Ben).
 
-Peak at risk: 1.85 tUSD8 (≤ 2). Spent per run: about 0.31 (Ada) + 0.31 (Ben) + 0.15 (direct) − the LP fee
+Peak at risk: 1.85 tUSD8 (≤ 2). Spent per run: about 0.33 (Ada) + 0.33 (Ben) + 0.15 (direct) − the LP fee
 round-trip, all recycled back to the owner by `transfer` from the roles at the end of T8.
+
+**Each run needs a fresh deployment.** A run ends with the policy frozen, swept and its budget mostly
+consumed, so a second run would only collect refusals. T7 deploys fresh on every fork run. T8 deploys once
+for the recorded evidence. A re-demo (e.g. Demo Day, 14 Dec) or a run that failed midway redeploys
+(a human-gated step, ≈0.02 tQDAY). `EXPIRY_SECONDS=1209600` (14 days) keeps an agent deployed on 10 Dec
+hiring through 24 Dec.
 
 ## 8. Risks and mitigations
 
@@ -450,4 +477,6 @@ round-trip, all recycled back to the owner by `transfer` from the roles at the e
 | The spaced repo path breaks a tool | The stack-row probe at the orchestrator's boot; fallback is a no-space clone with the noreply identity |
 | A fixed-gas revert is not mined (RPC rejects it) | The executor sends with explicit `gas` and no simulation; T7's gate asserts `status === "reverted"` on the fork, and T8 checks it on 44005 |
 | Faucet scarcity | ≤ 1.85 tUSD8 at risk, recycled; development is on the fork |
+| A tUSD8-blacklisted worker makes `withdraw` revert (FiatToken blacklist), which blocks that stream's pool repayment | Testnet-acceptable; listed in the README's known constraints |
+| An agent call to `hire` reverts instead of being refused | T4 fuzzes `hire` from the agent with arbitrary inputs and asserts it never reverts |
 | UI lags | The scripted run alone satisfies "a simple interface or script"; the cut ladder fires at the checkpoint |
