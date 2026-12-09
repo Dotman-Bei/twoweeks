@@ -315,6 +315,14 @@ tx)
   tUSD8/s with a 5-minute notice = 0.3 tUSD8 guaranteed per worker: ~0.6 tUSD8 escrow × 2 workers +
   ~0.5 tUSD8 pool. Develop on the fork, minting through the master minter.
 - "1 tQDAY covers hundreds of contract calls" (kit).
+- **Status (runsheet, 2026-12-09 ~16:05Z): C1 mostly cleared.** The Discord faucet was claimed once,
+  and the one test wallet holds **1.0 tQDAY + 5.0 tUSD8** (verified on-chain; the address is
+  deliberately not in the repo). The web tUSD8 faucet still needs a mainnet balance, so ~5 tUSD8 is
+  the whole budget.
+- **Funding the separate demo roles:** owner, agent key, worker(s) and LP are fresh addresses funded
+  by transfers from that wallet. Each gets a few hundredths of a tQDAY for gas, and tUSD8 only where
+  the role holds it. Keys stay in Foundry keystores or env vars, never in the repo. The ≤ 2 tUSD8
+  design leaves headroom for re-runs.
 
 **Optional garnish only, never a dependency** (`sponsors/qday-aa-identity-pqc.md`)
 - An unverified ERC-721 **"AgentIdentity" (symbol `AGENT`)** at
