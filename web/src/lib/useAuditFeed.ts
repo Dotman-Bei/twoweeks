@@ -7,6 +7,21 @@ import { useContracts, useReader } from "./chain";
 /** When no deploy block is configured, look back this far (≈ a few hours on Aevum). */
 const LOOKBACK = 9_000n;
 
+const feedKey = (i: FeedItem): string => `${i.txHash}:${i.logIndex}`;
+
+/** Append `found` to `old`, dropping any event already listed (same tx hash + log index); order stays newest last. */
+function mergeNew(old: FeedItem[], found: FeedItem[]): FeedItem[] {
+  const seen = new Set(old.map(feedKey));
+  const add: FeedItem[] = [];
+  for (const item of found) {
+    const k = feedKey(item);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    add.push(item);
+  }
+  return add.length ? [...old, ...add] : old;
+}
+
 /** Every TwoWeeks + HiringPolicy event since the deploy block, newest last, refreshed every 5 s (pure getLogs). */
 export function useAuditFeed(): { items: FeedItem[]; loading: boolean; error: string | null; refresh: () => void } {
   const client = useReader();
@@ -30,7 +45,11 @@ export function useAuditFeed(): { items: FeedItem[]; loading: boolean; error: st
       return;
     }
     let stop = false;
+    // A scan can outlast the 5 s poll (the first one walks every chunk since the deploy block): skip a poll while one runs.
+    let busy = false;
     const run = async () => {
+      if (busy) return;
+      busy = true;
       try {
         const latest = await client.getBlockNumber();
         const from = next.current ?? c.deployBlock ?? (latest > LOOKBACK ? latest - LOOKBACK : 0n);
@@ -44,11 +63,12 @@ export function useAuditFeed(): { items: FeedItem[]; loading: boolean; error: st
         }
         if (stop) return;
         next.current = latest + 1n;
-        if (found.length) setItems((old) => [...old, ...found]);
+        if (found.length) setItems((old) => mergeNew(old, found));
         setError(null);
       } catch (e) {
         if (!stop) setError(e instanceof Error ? e.message : String(e));
       } finally {
+        busy = false;
         if (!stop) setLoading(false);
       }
     };
@@ -56,6 +76,7 @@ export function useAuditFeed(): { items: FeedItem[]; loading: boolean; error: st
     const id = setInterval(run, 5_000);
     return () => {
       stop = true;
+      busy = false;
       clearInterval(id);
     };
   }, [client, key, tick]); // eslint-disable-line react-hooks/exhaustive-deps
