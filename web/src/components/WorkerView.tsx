@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useAccount } from "wagmi";
 import { advanceFee, formatDuration, formatTusd8, safeAdvanceAmount, shortAddress, streamView, twoWeeksAbi } from "@twoweeks/sdk";
 import type { Network } from "@/lib/env";
-import { useContracts } from "@/lib/chain";
+import { useContracts, useTxLink } from "@/lib/chain";
+import { relayUrl, useRelay } from "@/lib/useRelay";
 import type { StreamRow } from "@/lib/useStreams";
 import { formatWhen } from "./StreamList";
 import { TxButton } from "./TxButton";
@@ -23,10 +25,57 @@ interface WorkerViewProps {
   onChanged: () => void;
 }
 
+type Relay = ReturnType<typeof useRelay>;
+
+interface RelayButtonProps {
+  label: string;
+  /** Sends the call through the relayer: the relayer pays the gas. */
+  send: (relay: Relay) => Promise<void>;
+  onDone?: () => void;
+  variant?: "primary" | "secondary";
+  blockedBy?: string;
+}
+
+/** TxButton's twin for the Gasless switch: the same button, the same status line, the relayer pays. */
+function RelayButton({ label, send, onDone, variant = "secondary", blockedBy }: RelayButtonProps) {
+  const { isConnected } = useAccount();
+  const link = useTxLink();
+  const relay = useRelay(onDone);
+  const { state } = relay;
+  const pending = state.status === "pending";
+  const hash = state.status === "pending" || state.status === "confirmed" || state.status === "failed" ? state.hash : undefined;
+  const href = hash ? link(hash) : null;
+  const disabled = !isConnected || Boolean(blockedBy) || pending;
+
+  return (
+    <div className="tx">
+      <button
+        type="button"
+        className={`btn btn--${variant}`}
+        disabled={disabled}
+        onClick={() => {
+          relay.reset();
+          void send(relay);
+        }}
+      >
+        {!isConnected ? "Connect a wallet" : pending ? "Waiting for the network" : label}
+      </button>
+      <p className="tx__line t-small" role="status" aria-live="polite">
+        {blockedBy && isConnected && state.status === "idle" ? blockedBy : null}
+        {state.status === "pending" && hash ? <>Sent by the relayer. Waiting for the block. {href ? <a className="link" href={href} target="_blank" rel="noreferrer">See the transaction</a> : null}</> : null}
+        {state.status === "pending" && !hash ? "Sending through the relayer." : null}
+        {state.status === "confirmed" ? <>Done. {href ? <a className="link" href={href} target="_blank" rel="noreferrer">See the transaction</a> : null}</> : null}
+        {state.status === "failed" ? <>{state.message} {href ? <a className="link" href={href} target="_blank" rel="noreferrer">See the transaction</a> : null}</> : null}
+      </p>
+    </div>
+  );
+}
+
 /** One stream as its worker sees it: paid so far, the guaranteed notice pay, Withdraw and Get my notice pay now. */
 export function WorkerView({ row, wantedId, now, poolLiquidity, feeBps, net, deployed, loading, onChanged }: WorkerViewProps) {
   const { address } = useAccount();
   const c = useContracts();
+  const [gasless, setGasless] = useState(false);
 
   if (!row || !c) {
     return (
@@ -108,24 +157,55 @@ export function WorkerView({ row, wantedId, now, poolLiquidity, feeBps, net, dep
         </dl>
         <p className="wv__note">{v.noticeGiven ? `Notice given: pay runs until ${formatWhen(v.end)}.` : "Even if you're fired now, this is already escrowed."}</p>
         <div className="wv__actions">
-          <TxButton
-            label="Withdraw"
-            call={{ address: c.twoWeeks, abi: twoWeeksAbi, functionName: "withdraw", args: [id] }}
-            onDone={onChanged}
-            blockedBy={v.pending === 0n ? "Nothing to withdraw yet." : undefined}
-          />
+          {relayUrl ? (
+            <label className="wv__note" style={{ display: "flex", alignItems: "center", gap: "var(--s-3)", minHeight: 44, cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={gasless}
+                onChange={(e) => setGasless(e.target.checked)}
+                style={{ width: 20, height: 20, margin: 0, accentColor: "var(--action)" }}
+              />
+              Gasless: the relayer pays the network fee
+            </label>
+          ) : null}
+          {gasless ? (
+            <RelayButton
+              label="Withdraw"
+              send={(r) => r.relayWithdraw(id)}
+              onDone={onChanged}
+              blockedBy={v.pending === 0n ? "Nothing to withdraw yet." : undefined}
+            />
+          ) : (
+            <TxButton
+              label="Withdraw"
+              call={{ address: c.twoWeeks, abi: twoWeeksAbi, functionName: "withdraw", args: [id] }}
+              onDone={onChanged}
+              blockedBy={v.pending === 0n ? "Nothing to withdraw yet." : undefined}
+            />
+          )}
           {isWorker ? (
             <div className="wv__advance">
               <p>
                 {amount === 0n ? "No notice pay can be drawn right now." : `You receive ${formatTusd8(received)} tUSD8 now (fee ${formatTusd8(fee)}); your stream repays the pool first.`}
               </p>
-              <TxButton
-                variant="primary"
-                label="Get my notice pay now"
-                call={{ address: c.twoWeeks, abi: twoWeeksAbi, functionName: "advance", args: [id, amount] }}
-                onDone={onChanged}
-                blockedBy={advanceBlock}
-              />
+              {gasless ? (
+                <RelayButton
+                  variant="primary"
+                  label="Get my notice pay now"
+                  send={(r) => r.relayAdvance(id, safeAdvanceAmount(v.advanceCapacity, data.rate))}
+                  onDone={onChanged}
+                  blockedBy={advanceBlock}
+                />
+              ) : (
+                <TxButton
+                  variant="primary"
+                  label="Get my notice pay now"
+                  call={{ address: c.twoWeeks, abi: twoWeeksAbi, functionName: "advance", args: [id, amount] }}
+                  onDone={onChanged}
+                  blockedBy={advanceBlock}
+                />
+              )}
             </div>
           ) : (
             <p className="wv__advance">Only the worker&rsquo;s wallet can take the notice pay now.</p>

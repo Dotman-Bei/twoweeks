@@ -8,6 +8,7 @@
     "cli": "tsx --env-file-if-exists=.env src/cli.ts",
     "e2e": "tsx --env-file-if-exists=.env src/e2e.ts",
     "recycle": "tsx --env-file-if-exists=.env src/recycle.ts",
+    "relayer": "tsx --env-file-if-exists=.env src/relayer.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
