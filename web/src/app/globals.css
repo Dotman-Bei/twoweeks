@@ -142,3 +142,26 @@
 }
 /* the nav's centred links and its action row share one line: from the tablet down the source link waits in the footer */
 @media (max-width: 1199px) { .nav__actions > .nav__link { display: none; } }
+
+/* ---- the landing page (/): the hero's worker card and the how-it-works diagram card ---- */
+.hn { --fx-bg: var(--ground-surface); --fx-surface: var(--ground-surface); --fx-ink: var(--ground-ink); --fx-muted: var(--ground-muted); --fx-accent: var(--ground-accent); }
+.hero__proof { margin: var(--s-5) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--ink); }
+.hero__art > .ly-piece--note { left: var(--s-8); bottom: var(--s-6); width: 300px; z-index: 2; }
+.hero__art .wv__body { padding-right: var(--ly-cut-room); }
+.hw { min-height: 640px; }
+.hw .wv__figure { white-space: nowrap; }
+/* the pause disc of the hero's ground sits on the lit sage: its focus ring takes the ground's dark ink there */
+.hero__art .loop-pause:focus-visible { outline-color: var(--ground-ink); }
+.hw__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.hn { display: grid; gap: var(--s-2); padding: var(--s-4); box-shadow: 0 0 0 1px var(--u-line), 0 14px 32px -18px rgb(0 0 0 / .45); }
+.hn__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.hn__head h5 { margin: 0; font: 500 14px/20px var(--font-text); }
+.hn__line { margin: 0; padding: var(--s-2) 0 0; font-size: 13px; line-height: 16px; color: var(--u-ink); box-shadow: inset 0 1px 0 var(--u-line); }
+.hn__line b { font-weight: 500; }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-4); width: 270px; } }
+
+.hiw { list-style: none; margin: 0; padding: 0; }
+.hiw__action { margin-top: var(--s-6); }
+.how__card .panel { --p-h: 500px; --ink: var(--ground-ink); --muted: var(--ground-ink); --accent: var(--ground-accent); --card: var(--ground-surface); --frag: #ffffff; }
+@media (max-width: 1023px) { .how__card .panel { --p-h: 260px; } .hiw li { padding-block: var(--s-2); } .hiw__action { display: none; } }
+@media (max-width: 639px) { .how__card .panel { --p-h: 560px; } .hiw li { padding-block: var(--s-5); } .hiw__action { margin-top: var(--s-7); } }

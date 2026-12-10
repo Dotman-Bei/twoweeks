@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: { default: "TwoWeeks: salary streams with notice pay for workers", template: "%s · TwoWeeks" },
   description: DESCRIPTION,
   icons: { icon: [{ url: "/assets/favicon.svg", type: "image/svg+xml" }] },
-  openGraph: { type: "website", title: "TwoWeeks: salary streams with notice pay for workers", description: DESCRIPTION },
+  openGraph: { type: "website", title: "TwoWeeks: salary streams with notice pay for workers", description: DESCRIPTION},
   twitter: { card: "summary_large_image" },
   other: { "site-kind": "software", "page-type": "software" },
 };
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion suppressHydrationWarning>
       <head>
-        <meta property="og:image" content="/assets/share.jpg" />
+        <meta property="og:image" content="/share.jpg" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
@@ -45,16 +45,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="stylesheet" href="/assets/layout/layout.css" />
         <link rel="stylesheet" href="/assets/ui/base.css" />
         <link rel="stylesheet" href="/assets/ui/window/fragment.css" />
+        <link rel="stylesheet" href="/assets/diagrams/diagram.css" />
         <style dangerouslySetInnerHTML={{ __html: appCss }} />
         <script dangerouslySetInnerHTML={{ __html: HEAD_LINES }} />
         <link rel="modulepreload" href="/assets/moments/moments.js" />
         <link rel="modulepreload" href="/assets/moments/lib.js" />
         <link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js" />
+        <link rel="modulepreload" href="/assets/moments/iris-opens/moment.js" />
       </head>
       <body suppressHydrationWarning>
         {/* type: software. deal: hero centred, nav centre (nav-cards re-dealt: two pages, no menu panel), footer columns,
             close type, rhythm surface-pairs, buttons solid, mark ring, palette warm-black-gold, pairing funnel, radius sharp.
-            moments: line-carries-colour in #worker (the section that changes ground).
+            moments: line-carries-colour in #worker of /app (the section that changes ground); iris-opens in #how of / (liquid-type
+            was dealt first and needs a statement section of its own, which the landing plan cuts, so it was dealt again with --fits section).
+            landing (/): hero collage (--has ui: the worker's own card in one frame), the one effect grain-gradient as the hero frame's
+            still ground (the page's dealt effect), one moment, no other section but the dealt close-type and footer-columns.
             re-deals on the consistency report: footer statement -> footer columns and rhythm dark-band -> surface-pairs, because the
             statement footer on a dark page drew the close button a third way (same-action). */}
         <Providers>
