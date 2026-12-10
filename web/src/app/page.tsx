@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { BoundedAgent } from "@/components/landing/BoundedAgent";
+import { Guarantee } from "@/components/landing/Guarantee";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Proof } from "@/components/landing/Proof";
 import { repoUrl } from "@/lib/env";
 
 const MAIN_ACTION = "Open the app";
@@ -15,13 +18,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-/** The landing page: the hero, how a stream works, then the dealt close and footer. */
+/** The landing page: the hero, how a stream works, the guarantee, the bounded agent, the proof, then the dealt close and footer. */
 export default function Home() {
   return (
     <>
       <main id="top">
         <Hero />
         <HowItWorks />
+        <Guarantee />
+        <BoundedAgent />
+        <Proof />
       </main>
 
       <footer className="footer closing" id="contact" aria-labelledby="close-h">
@@ -59,6 +65,9 @@ export default function Home() {
                 <h3>On this page</h3>
                 <ul>
                   <li><a href="#how">How it works</a></li>
+                  <li><a href="#guarantee">The guarantee</a></li>
+                  <li><a href="#agent">The AI agent</a></li>
+                  <li><a href="#proof">Proof on Aevum</a></li>
                 </ul>
               </div>
             </div>
