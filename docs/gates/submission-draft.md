@@ -1,7 +1,7 @@
 # Submission draft: TwoWeeks (Aevum Builder Challenge #1)
 
-Draft for the DoraHacks BUIDL form. Lines marked `TBD-post-build:<what>` are filled after the build
-(Step 2.5 / Step 3). Nothing here is submitted until the human does it.
+Draft for the DoraHacks BUIDL form. The post-build placeholders were filled on 2026-12-10 from the
+live deployment and `deployments/44005-run.json`. Nothing here is submitted until the human does it.
 
 ## Form fields
 
@@ -9,8 +9,8 @@ Draft for the DoraHacks BUIDL form. Lines marked `TBD-post-build:<what>` are fil
 - **Track:** Payroll and Vesting
 - **One-liner:** Per-second tUSD8 salary streams on QDay Aevum where firing only starts an escrowed notice period, so no employer or AI hiring agent can rug a worker, and the worker can draw that guaranteed notice pay instantly from a liquidity pool.
 - **Demo video:** https://youtu.be/EpPlRbPLl48 (unlisted YouTube, 3:00)
-- **Live app:** TBD-post-build:live-url
-- **Repository (public):** https://github.com/Dotman-Bei/twoweeks (public: TBD-post-build:repo-public)
+- **Live app:** https://twoweeks-rust.vercel.app
+- **Repository (public):** https://github.com/Dotman-Bei/twoweeks (public: yes, `gh repo view` reports `PUBLIC` on 2026-12-10)
 - **Team:** solo builder + AI (Claude Code)
 
 ## Description
@@ -50,15 +50,15 @@ worker's notice reserve fails on-chain (`BelowGuarantee`).
 
 ## On-chain evidence (Aevum testnet, chain 44005)
 
-- **TwoWeeks:** TBD-post-build:twoweeks-address
-- **HiringPolicy:** TBD-post-build:hiringpolicy-address
+- **TwoWeeks:** [`0xf1409902A4E5d55099C0F371544c931426178aB9`](https://explorer-test.qday.info/address/0xf1409902A4E5d55099C0F371544c931426178aB9)
+- **HiringPolicy:** [`0x41067a38a18455e1443444559B2bddB1d2436150`](https://explorer-test.qday.info/address/0x41067a38a18455e1443444559B2bddB1d2436150)
 - **tUSD8:** `0x456569838f1d43009A91ebA4263147Afd7233483`
-- **Deploy commit:** TBD-post-build:deploy-commit (link `https://github.com/Dotman-Bei/twoweeks/tree/<commit>`)
-- **Scripted-run tx hashes** (from `deployments/44005-run.json`): TBD-post-build:run-tx-links
-  - Failed `BelowGuarantee`: the owner's reclaim of the notice reserve: TBD-post-build:tx-belowguarantee
-  - Failed `NotEmployer` ×2: the agent's direct claw-back attempts: TBD-post-build:tx-notemployer
-  - Refused sweep / rate cap / minimum notice → agent frozen: TBD-post-build:tx-refusals
-  - The worker's instant notice-pay advance: TBD-post-build:tx-advance
+- **Deploy commit:** [`e8d7944dfc0fabe5efcdac418aa9820f4e645241`](https://github.com/Dotman-Bei/twoweeks/tree/e8d7944dfc0fabe5efcdac418aa9820f4e645241)
+- **Scripted-run tx hashes** (from `deployments/44005-run.json`, run result `E2E PASS`; all 22 are in the README's proof table):
+  - Failed `BelowGuarantee`: the owner's reclaim of the notice reserve: [`0x49cde624c4638878a703e29d8e21cb6fb7d1827e06dfaba8069b647f0858c884`](https://explorer-test.qday.info/tx/0x49cde624c4638878a703e29d8e21cb6fb7d1827e06dfaba8069b647f0858c884)
+  - Failed `NotEmployer` ×2: the agent's direct claw-back attempts: [`0x8a9177718c2d2df7dbe5e099108a254514a3936d358d56d6551e20705284bfe7`](https://explorer-test.qday.info/tx/0x8a9177718c2d2df7dbe5e099108a254514a3936d358d56d6551e20705284bfe7), [`0xa6f9753aca49a328637f4186379297899f6f42309d0ff178c766b249b11bd417`](https://explorer-test.qday.info/tx/0xa6f9753aca49a328637f4186379297899f6f42309d0ff178c766b249b11bd417)
+  - Refused sweep / rate cap / minimum notice → agent frozen: [`0xc02c13d79b299a135bb9a5938b5abee5503dd33459054c5a34f063855dea3d52`](https://explorer-test.qday.info/tx/0xc02c13d79b299a135bb9a5938b5abee5503dd33459054c5a34f063855dea3d52) (`NotPermitted`), [`0x7c3618d9a35617432bebc80884800d78385b3a2e6da614b49dd61f0fdd2a2f0b`](https://explorer-test.qday.info/tx/0x7c3618d9a35617432bebc80884800d78385b3a2e6da614b49dd61f0fdd2a2f0b) (`RateAboveCap`), [`0x7ec6502155e67da50d171d2f599961fd31f65aeb2c79290461c38c031e3fb007`](https://explorer-test.qday.info/tx/0x7ec6502155e67da50d171d2f599961fd31f65aeb2c79290461c38c031e3fb007) (`NoticeBelowMin`, agent frozen)
+  - The worker's instant notice-pay advance: [`0x28bb488e54f90df2da96d1e5150b5d65c146868cd39e5b97094b2eacc4eb8df3`](https://explorer-test.qday.info/tx/0x28bb488e54f90df2da96d1e5150b5d65c146868cd39e5b97094b2eacc4eb8df3)
 
 **Source verification note:** the Aevum testnet explorer's contract verifier is broken, so the
 contracts are not shown as verified there. The exact deployed source is the deploy commit linked

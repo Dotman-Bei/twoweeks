@@ -92,7 +92,7 @@ Status: pending | approved | done (evidence) | declined | blocked.
 | C2 | **Flip the repo public** (ship:13 step 2): `gh repo edit Dotman-Bei/twoweeks --visibility public --accept-visibility-change-consequences`. | A | closing | Bash + `gh`. Scans first, each shown to you (see *C1–C3 plan*). Then **a separate explicit yes from you**, then the flip, then `gh repo view --json visibility`. | Your second yes, after the scans. | Irreversible in practice: forks, clones and indexers keep whatever is public. Hence the scans and the second yes. | **done** (see evidence): `PUBLIC` |
 | C3 | **ship:13 gate**: `PUBLIC` + `200` from `$LIVE_URL/app`, then the release commit `chore(release): live on Vercel, repository public` (allow_empty; granted by you once C1–C3 verify), `git pull --rebase`, push. Ledger evidence committed alongside. | A | closing | Bash: `gh`, `curl`, `git`. | — | Each push to `main` triggers a new Vercel production build. If one fails (Next's first-build nudge), production stays on the last READY deployment; I report it. | **done** (see evidence): gate `PUBLIC` + `200` |
 | C4 | **Demo video** (required by DoraHacks: `mandatory_video_link`). | — (not mine) | closing | **demo-studio (Step 2.5)** produces and uploads it and resolves `demo video URL` in the submission draft. This ledger only logs the dependency. | demo-studio's own upload consent. | Without it the submission pauses. | dependency: demo-studio |
-| C5 | **Resolve the `TBD-post-build:` lines** in `docs/gates/submission-draft.md` (+ README): addresses, deploy commit, run tx links, the `BelowGuarantee` / `NotEmployer` ×2 / refusal / advance tx links, live URL, repo-public. | A | closing | Bash, from `deployments/44005*.json`. **Outside this pass's commit scope**: needs your explicit scope grant in the closing pass, or the orchestrator/demo-studio does it. | — | None. | pending (needs G7, C1, C2, C4) |
+| C5 | **Resolve the `TBD-post-build:` lines** in `docs/gates/submission-draft.md` (+ README): addresses, deploy commit, run tx links, the `BelowGuarantee` / `NotEmployer` ×2 / refusal / advance tx links, live URL, repo-public. | A | closing | Bash, from `deployments/44005*.json`. **Outside this pass's commit scope**: needs your explicit scope grant in the closing pass, or the orchestrator/demo-studio does it. | — | None. | **done** 2026-12-10 (user scope grant; see evidence) |
 | C6 | **Fill the DoraHacks BUIDL form** (https://dorahacks.io/hackathon/qday/detail): name, one-liner, description, track *Payroll and Vesting*, `github_url`, `demo_url`, `demo_video_url`, **logo** (an image asset is **not yet produced**: open item for the brand/design step), **tags** (e.g. `layer2:QDay` under infrastructure; event tags AI / Stablecoin / Payments), **`links[]`** (explorer tx links from `44005-run.json`, the deploy-commit tree link). Save as a platform draft. | B (C under this pass's grants) | closing | `claude-in-chrome`, if you grant it in the closing pass; identity re-read of the logged-in DoraHacks account first. Otherwise I prepare a paste-ready sheet and you fill the form. | Your logged-in DoraHacks session; confirm your registration (runsheet item 1). | Opening the form creates a platform draft. | pending |
 | C7 | **Final Submit on DoraHacks**: its own consent, separate from C6. | C | closing | — | **Yours:** press Submit before 2026-12-11 08:00 UTC. | Irreversible-ish; the deadline is firm. | pending |
 | C8 | *(optional, post-Demo Day)* Return the burner owner's leftover tUSD8/tQDAY to an address you name. | A | closing | Bash `cast send --legacy` from the burner. | You give a receiving address (a public address only). | Testnet; zero value. Not before 14 Dec (a re-demo needs the funds). | pending (optional) |
@@ -394,3 +394,26 @@ Flip and verification (2026-12-10 ≈09:07 UTC):
   `docs/gates/submission-draft.md` (`Demo video:`), and the script's §7 URL and logged-out rows plus its status ledger.
   Other `TBD-post-build:` lines are left for the user.
 - No secrets, wallet keys or account tokens are in this entry or the commit.
+
+### C5: done, 2026-12-10 (user scope grant "Scope grant for C5, one batch")
+
+- **Pulled first:** 99f79d4 (logo PNG + SVG) and 3ba1948 (demo video URL) were already on main. Re-checked:
+  `gh` acts as **Dotman-Bei**, and `gh repo view Dotman-Bei/twoweeks --json visibility,url` → `PUBLIC`.
+- **Recorded from C3 (chat only until now):** the production deployment built from release commit 6a9da9f is
+  **`dpl_2SVP6YaiT3WX3Pu9moVRdSrA1gwg`**: READY, Production, Node.js 22.x, 54 s build. Curl re-check ≈09:23 UTC with no cookies:
+  `/` 200, `/app` 200, landing HTML has the TwoWeeks address ×2 and "E2E PASS" ×2.
+- **Resolved, real data only.** Values come from the live URL, `gh repo view`, and `deployments/44005-run.json`
+  (`result: "E2E PASS"`, `deployCommit`, `deployment.*`, the step hashes).
+  - `README.md` (2 lines): the header `[Live app]` link and the `Live app:` line under "## Demo".
+  - `docs/gates/submission-draft.md` (11 lines):
+    - the intro sentence, which named the marker;
+    - Live app and repo-public;
+    - TwoWeeks and HiringPolicy (explorer address links, both HTTP 200);
+    - the deploy-commit tree link;
+    - the run-tx header, `BelowGuarantee` `0x49cde6…c884` and `NotEmployer` ×2 `0x8a9177…bfe7`, `0xa6f975…d417`;
+    - the refusals `NotPermitted` `0xc02c13…3d52`, `RateAboveCap` `0x7c3618…2f0b` and `NoticeBelowMin` + frozen `0x7ec650…b007`;
+    - the advance `0x28bb48…8df3`.
+  - The draft carries the full hashes. All 22 run hashes are also in the README's proof table (checked by script: 0 missing).
+  - The demo-video lines were not touched.
+- **Check:** `grep -rn "TBD-post-build" README.md docs/gates/submission-draft.md` prints nothing (rc 1). The plans, spec and
+  manifest still mention the marker by design. They were not edited.

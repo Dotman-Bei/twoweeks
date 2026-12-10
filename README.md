@@ -3,12 +3,12 @@
 
 Per-second tUSD8 salary streams on QDay Aevum where firing only starts an escrowed notice period, so no employer or AI hiring agent can rug a worker, and the worker can draw that guaranteed notice pay instantly from a liquidity pool.
 
-[Live app](#demo) (TBD-post-build:live-url) | [Demo video](https://youtu.be/EpPlRbPLl48) | [Aevum explorer](https://explorer-test.qday.info) | [Source](https://github.com/Dotman-Bei/twoweeks)
+[Live app](https://twoweeks-rust.vercel.app) | [Demo video](https://youtu.be/EpPlRbPLl48) | [Aevum explorer](https://explorer-test.qday.info) | [Source](https://github.com/Dotman-Bei/twoweeks)
 
 ## Demo
 
 - Demo video: https://youtu.be/EpPlRbPLl48 (unlisted YouTube, 3:00, narrated and captioned; one recorded on-chain run on the Aevum testnet)
-- Live app: TBD-post-build:live-url
+- Live app: https://twoweeks-rust.vercel.app (the app is at [/app](https://twoweeks-rust.vercel.app/app); it reads the chain without a wallet)
 
 ### Proof transactions from the scripted run
 
