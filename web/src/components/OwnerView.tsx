@@ -2,10 +2,11 @@
 
 import { useId, useState } from "react";
 import { useAccount } from "wagmi";
-import { formatDuration, formatTusd8, hiringPolicyAbi, shortAddress, streamView } from "@twoweeks/sdk";
+import { formatTusd8, hiringPolicyAbi, shortAddress, streamView } from "@twoweeks/sdk";
 import { useContracts } from "@/lib/chain";
 import type { PolicyState } from "@/lib/usePolicy";
 import type { StreamRow } from "@/lib/useStreams";
+import { AgentCard } from "./AgentCard";
 import { TxButton } from "./TxButton";
 
 interface OwnerViewProps {
@@ -15,12 +16,6 @@ interface OwnerViewProps {
   deployed: boolean;
   /** Called after a confirmed write: the parent re-reads the policy, the streams and the feed. */
   onChanged: () => void;
-}
-
-/** The expiry as the visitor's local date; a policy that never expires says so. */
-function formatExpiry(sec: bigint): string {
-  if (sec > 8_000_000_000n) return "Never";
-  return new Date(Number(sec) * 1000).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 }
 
 const DASH = "–";
@@ -78,40 +73,9 @@ export function OwnerView({ policy, streams, now, deployed, onChanged }: OwnerVi
         </div>
       </div>
 
-      <div className="ui ui-panel ui-win pv span-6 start-7" role="region" aria-label="Limits of the hiring policy">
-        <div className="ui-win__bar">
-          <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
-          <span className="ui-win__crumb">Limits <i>/</i> <b>{policy ? `Agent ${shortAddress(policy.agent)}` : "The AI agent"}</b></span>
-        </div>
-        <div className="wv__body">
-          <dl className="wv__rows wv__rows--first">
-            <div>
-              <dt>Highest rate</dt>
-              <dd>{policy ? `${formatTusd8(policy.maxRate)} tUSD8/s` : DASH}</dd>
-            </div>
-            <div>
-              <dt>Shortest notice</dt>
-              <dd>{policy ? formatDuration(policy.minNotice) : DASH}</dd>
-            </div>
-            <div>
-              <dt>Agent may hire until</dt>
-              <dd>{policy ? formatExpiry(policy.expiry) : DASH}</dd>
-            </div>
-            <div>
-              <dt>Strikes</dt>
-              <dd>
-                {policy ? `${policy.refusals.toString()} of ${policy.threshold}` : DASH}
-                <small>The agent freezes at the limit</small>
-              </dd>
-            </div>
-            <div>
-              <dt>Agent address</dt>
-              <dd className="pv__mono">{policy ? shortAddress(policy.agent) : DASH}</dd>
-            </div>
-          </dl>
-          {!isOwner ? <p className="wv__note">The owner&rsquo;s wallet sees the controls here.</p> : null}
-        </div>
-      </div>
+      <AgentCard policy={policy}>
+        {!isOwner ? <p className="wv__note">The owner&rsquo;s wallet sees the controls here.</p> : null}
+      </AgentCard>
 
       {isOwner && policy ? <OwnerControls policy={policy} streams={streams} now={now} onChanged={onChanged} /> : null}
     </>
