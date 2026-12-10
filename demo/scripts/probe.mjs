@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ headless: true });
+const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, colorScheme: "dark" });
+const p = await ctx.newPage();
+await p.goto("https://twoweeks-rust.vercel.app/", { waitUntil: "networkidle" });
+console.log("landing h:", await p.evaluate(() => document.body.scrollHeight));
+console.log(JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("h1,h2,h3,[id]")].filter(e=>e.getBoundingClientRect().height>0).map(e => `${e.tagName}#${e.id}@${Math.round(e.getBoundingClientRect().top + scrollY)} ${e.innerText.slice(0,50).replace(/\n/g," ")}`).slice(0, 40)), null, 1));
+await p.screenshot({ path: "tmp/landing.png" });
+await p.goto("https://explorer-test.qday.info/tx/0x49cde624c4638878a703e29d8e21cb6fb7d1827e06dfaba8069b647f0858c884", { waitUntil: "networkidle" });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: "tmp/explorer-s4.png" });
+await p.goto("https://github.com/Dotman-Bei/twoweeks#proof-transactions-from-the-scripted-run", { waitUntil: "networkidle" });
+await p.waitForTimeout(1500);
+await p.screenshot({ path: "tmp/gh-readme.png" });
+await b.close();
