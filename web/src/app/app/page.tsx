@@ -2,6 +2,10 @@
 
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import { useAccount } from "wagmi";
+import { AuditFeed } from "@/components/AuditFeed";
+import { OwnerView } from "@/components/OwnerView";
+import { PoolView, useLp } from "@/components/PoolView";
 import { StreamList } from "@/components/StreamList";
 import { WorkerView } from "@/components/WorkerView";
 import { repoUrl } from "@/lib/env";
@@ -9,6 +13,7 @@ import { useNetwork } from "@/lib/network";
 import { useContracts } from "@/lib/chain";
 import { useChainClock } from "@/lib/useChainClock";
 import { useAuditFeed } from "@/lib/useAuditFeed";
+import { usePolicy } from "@/lib/usePolicy";
 import { useStreams } from "@/lib/useStreams";
 
 const MAIN_ACTION = "Get my notice pay now";
@@ -25,9 +30,15 @@ export default function AppPage() {
   const now = useChainClock();
   const feed = useAuditFeed();
   const { streams, poolLiquidity, feeBps, refresh } = useStreams(feed.items);
+  const { policy, refresh: refreshPolicy } = usePolicy();
+  const lp = useLp();
+  const { address } = useAccount();
+  const is = (who: string | undefined) => Boolean(address && who && address.toLowerCase() === who.toLowerCase());
+  /** A confirmed write refreshes the feed, the streams and the policy at once. */
   const changed = () => {
     feed.refresh();
     refresh();
+    refreshPolicy();
   };
   const list = (selectedId: bigint | null) => (
     <StreamList streams={streams} selectedId={selectedId} now={now} net={net} deployed={deployed} loading={feed.loading} error={feed.error} />
@@ -81,7 +92,6 @@ export default function AppPage() {
           id="worker"
           data-moment="line-carries-colour"
           data-moment-opts='{"from":"base"}'
-          style={{ "--hm": streams.length > 0 ? 2 : 1 } as CSSProperties}
           aria-labelledby="worker-h"
         >
           <div className="wrap grid grid--top">
@@ -114,6 +124,76 @@ export default function AppPage() {
             </div>
           </div>
         </section>
+
+        <section
+          className="section ground-surface"
+          id="owner"
+          style={{ "--h": is(policy?.owner) ? 2 : 1 } as CSSProperties}
+          aria-labelledby="owner-h"
+        >
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="owner-h">
+                The agent&rsquo;s budget for new streams. <span className="muted">The owner sets the limits.</span>
+              </h2>
+              <p>A freeze or revoke only stops new hires. Every existing stream keeps paying.</p>
+            </div>
+            <div className="grid">
+              <OwnerView policy={policy} streams={streams} now={now} deployed={deployed} onChanged={changed} />
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="section"
+          id="pool"
+          style={{ "--h": is(lp ?? undefined) ? 2 : 1 } as CSSProperties}
+          aria-labelledby="pool-h"
+        >
+          <div className="wrap grid grid--top">
+            <div className="span-6">
+              <div className="section-head">
+                <h2 id="pool-h">
+                  The pool that pays advances. <span className="muted">It is repaid first.</span>
+                </h2>
+                <p>Advances are repaid from escrow that no one can take back, so the pool carries no credit risk.</p>
+              </div>
+              <ul className="rows rows--aside">
+                <li>
+                  <span className="rows__name">Who adds money</span>
+                  <p>Only the liquidity provider puts tUSD8 in or takes it out.</p>
+                </li>
+                <li>
+                  <span className="rows__name">Who draws it</span>
+                  <p>Only a worker, against pay already escrowed for the notice period.</p>
+                </li>
+                <li>
+                  <span className="rows__name">Who is repaid first</span>
+                  <p>The pool, from the stream&rsquo;s next withdrawal.</p>
+                </li>
+                <li>
+                  <span className="rows__name">Who sets the fee</span>
+                  <p>Nobody, now. It was fixed when the pool was deployed.</p>
+                </li>
+              </ul>
+            </div>
+            <div className="span-6 start-7">
+              <PoolView lp={lp} streams={streams} poolLiquidity={poolLiquidity} feeBps={feeBps} net={net} deployed={deployed} onChanged={changed} />
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="feed" aria-labelledby="feed-h">
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="feed-h">
+                The history of every stream. <span className="muted">In plain words, newest first.</span>
+              </h2>
+              <p>Each line is read from the chain. Refusals and freezes stand out.</p>
+            </div>
+            <AuditFeed items={feed.items} loading={feed.loading} error={feed.error} net={net} deployed={deployed} />
+          </div>
+        </section>
       </main>
 
       <footer className="footer closing" id="contact" aria-labelledby="close-h">
@@ -140,12 +220,21 @@ export default function AppPage() {
                 </a>
                 <p className="footer__lede">Salary streams with notice pay.</p>
               </div>
-              <div className="span-6 start-7 footer__col">
+              <div className="span-3 start-7 footer__col">
                 <h3>Pages</h3>
                 <ul>
                   <li><a href="/">TwoWeeks</a></li>
                   <li><a href="/app">App</a></li>
                   <li><a href={repoUrl} target="_blank" rel="noreferrer">Source</a></li>
+                </ul>
+              </div>
+              <div className="span-3 start-10 footer__col">
+                <h3>On this page</h3>
+                <ul>
+                  <li><a href="#worker">Your pay</a></li>
+                  <li><a href="#owner">The agent</a></li>
+                  <li><a href="#pool">The pool</a></li>
+                  <li><a href="#feed">History</a></li>
                 </ul>
               </div>
             </div>

@@ -9,7 +9,7 @@
 
 /* ---- the stream list: the kit's app window, rows written for streams ---- */
 .sl { width: 100%; max-height: 100%; display: flex; flex-direction: column; }
-.sl, .wv { --fx-bg: var(--ground-surface); --fx-surface: var(--ground-surface); --fx-ink: var(--ground-ink); --fx-muted: var(--ground-muted); --fx-accent: var(--ground-accent); }
+.sl, .wv, .pv, .af { --fx-bg: var(--ground-surface); --fx-surface: var(--ground-surface); --fx-ink: var(--ground-ink); --fx-muted: var(--ground-muted); --fx-accent: var(--ground-accent); }
 .sl__count { font-size: 13px; color: var(--u-muted); white-space: nowrap; }
 .sl__main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sl__cols, .sl__row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 150px minmax(0, 200px) 132px; align-items: center; gap: 0 12px; padding: 0 16px; }
@@ -28,6 +28,7 @@
 .sl__state[data-tone="running"] { background: var(--u-tint); color: var(--u-accent-text); }
 .sl__state[data-tone="notice"] { background: var(--u-fill-2); color: var(--u-ink); }
 .sl__state[data-tone="ended"] { color: var(--u-muted); }
+.sl__state[data-tone="bad"] { background: color-mix(in oklab, var(--bad) 12%, var(--u-bg)); color: var(--bad); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--bad) 40%, transparent); }
 .sl__empty { margin: 0; padding: var(--s-5) var(--s-4); font-size: 16px; line-height: 1.5; color: var(--u-ink); max-width: 56ch; }
 @container ui-win (max-width: 639px) {
   .sl__cols { display: none; }
@@ -60,12 +61,72 @@
 .tx__line { margin: 0; min-height: 0; color: var(--u-ink); }
 .tx__line:empty { display: none; }
 
+/* ---- the policy and pool windows (#owner, #pool): the worker view's rows and figure, plus controls ---- */
+/* inside a window the links and the focus ring take the window's own ink: the page's white and gold do not read on its light ground */
+.sl .link, .wv .link, .pv .link, .af .link { color: var(--u-ink); }
+:is(.sl, .wv, .pv, .af) :focus-visible { outline-color: var(--u-ink); }
+.pv, .af { --bad: color-mix(in oklab, #d92d20 72%, var(--u-ink)); }
+.pv { width: 100%; }
+.pv.span-12 { grid-column: 1 / -1; }
+.wv__rows--first > div:first-child { box-shadow: none; padding-top: 0; }
+.pv__mono { font-family: var(--font-mono); }
+.pv__ctl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); padding: var(--s-5); align-items: start; }
+.pv__box, .pv__lp { display: grid; gap: var(--s-3); align-content: start; justify-items: start; min-width: 0; }
+.pv__lp { gap: var(--s-5); }
+.pv__box .wv__note { max-width: 40ch; }
+.pf { display: grid; gap: var(--s-2); width: 100%; }
+.pf__input { width: 100%; height: var(--btn-h); padding: 0 var(--s-3); border: 1px solid var(--u-line-2); border-radius: var(--r-sm); background: var(--u-bg); color: var(--u-ink); font: 400 16px/1.4 var(--font-text); }
+.pf__input:disabled { color: var(--u-muted); }
+.pv__max { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--u-accent-text); cursor: pointer; }
+
+/* ---- the audit feed (#feed): one window across the wrap, its list scrolls inside ---- */
+.af { width: 100%; }
+.af__foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); padding: var(--s-3) var(--s-4); box-shadow: inset 0 1px 0 var(--u-line); }
+.af__warn { margin: 0; padding: var(--s-3) var(--s-4); font-size: 14px; line-height: 20px; color: var(--u-ink); box-shadow: inset 0 -1px 0 var(--u-line); overflow-wrap: anywhere; }
+.af__rows { list-style: none; margin: 0; padding: 0; }
+.af__row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 104px 176px; align-items: center; gap: 0 var(--s-4); min-height: 56px; padding: var(--s-3) var(--s-4); font-size: 14px; line-height: 20px; }
+.af__row + .af__row { box-shadow: inset 0 1px 0 var(--u-line); }
+.af__row[data-tone="bad"] { background: color-mix(in oklab, var(--bad) 10%, var(--u-bg)); }
+.af__row[data-tone="bad"] .af__text { font-weight: 500; }
+.af__text { margin: 0; color: var(--u-ink); overflow-wrap: anywhere; }
+.af__tone { display: inline-flex; align-items: center; justify-self: start; height: 24px; padding: 0 var(--s-2); font-size: 13px; font-weight: 500; line-height: 16px; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-ink); }
+.af__row[data-tone="good"] .af__tone { background: var(--u-tint); color: var(--u-accent-text); }
+.af__row[data-tone="warn"] .af__tone { background: var(--u-fill-3); }
+.af__row[data-tone="info"] .af__tone { color: var(--u-muted); }
+.af__row[data-tone="bad"] .af__tone { background: var(--bad); color: var(--u-bg); box-shadow: none; }
+.af__block, .af__hash { font-size: 13px; line-height: 16px; color: var(--u-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.af__hash { font-family: var(--font-mono); }
+.af__tx { justify-self: end; font-size: 14px; white-space: nowrap; }
+.af__ghost .af__tone { width: 72px; background: var(--u-skel); box-shadow: none; }
+.af__ghost .ui-skel:nth-child(2) { width: 70%; }
+.af__ghost .ui-skel:nth-child(3) { width: 80%; justify-self: end; }
+.af__ghost .ui-skel:nth-child(4) { width: 90%; justify-self: end; }
+@container ui-win (max-width: 759px) {
+  .af__row { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3); }
+  .af__tone { grid-column: 1; grid-row: 1; }
+  .af__block { grid-column: 2; grid-row: 1; justify-self: end; }
+  .af__text { grid-column: 1 / -1; grid-row: 2; }
+  .af__tx { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+}
+@container ui-win (max-width: 959px) {
+  .pv__ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ui-win (max-width: 639px) {
+  .pv__ctl { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* a tablet stacks the two policy windows: tighter rows keep the section to its one screen */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #owner .wv__body { gap: var(--s-4); padding: var(--s-4) var(--s-5); }
+  #owner .wv__rows > div { padding-block: var(--s-2); }
+}
+
 /* ---- phone and tablet fits ---- */
 .sl__empty, .wv__empty { overflow-wrap: anywhere; }
 .wv__empty { margin: 0; font-size: 16px; line-height: 1.5; color: var(--u-ink); max-width: 56ch; }
 .wv__line { display: block; width: 100%; color: var(--u-accent-text); }
 @container ui-win (max-width: 639px) {
-  .sl .ui-dots, .wv .ui-dots { display: none; }
+  .sl .ui-dots, .wv .ui-dots, .pv .ui-dots, .af .ui-dots { display: none; }
 }
 /* the aside list repeats what the worker view shows; between the phone and the wide tablet it gives way so the section stays one screen */
 @media (max-width: 799px) { .rows--aside { display: none; } }
