@@ -31,6 +31,27 @@ Submissions close **2026-12-11 08:00 UTC**. Demo Day (Top 5) is 14 Dec.
 | — | `deployments/44005.json`, `44005-run.json` not ignored; `deployments/` exists | PASS |
 | — | tracked-secret scan (`git ls-files` for `.env` / keystore / secret) | PASS: none |
 
+### Closing pass session (2026-12-10): C1–C3 in scope
+
+- **Pass:** closing. In scope: **C1, C2, C3 only**. C4 comes from demo-studio; C5 to C7 are a later pass.
+- **Seat:** `claude-opus-5-5`, tier `top`, effort high. It executes the `human_gate` task ship:13.
+- **Working copy:** `C:\dev\twoweeks-ops`, synced to `bce28a0` with `git pull --rebase`. Commit identity `Dotman-Bei` (noreply).
+- **Commit scope:** this ledger, plus the empty release commit `chore(release): live on Vercel, repository public`,
+  which the user grants once C1–C3 are verified. No README, no submission draft, no product code.
+- **Granted access:** Chrome (claude-in-chrome) on the user's logged-in Vercel session, `gh` (acting account `Dotman-Bei`),
+  and Bash for curl and git. **Not granted:** computer-use, any email inbox, any wallet extension or key.
+  **Signup automation: NOT authorized.** The user does any Vercel/GitHub login, OAuth, app-install, CAPTCHA or code.
+
+| Row | Check | Result (2026-12-10, this session) |
+|---|---|---|
+| 1 / 2 | git identity, `gh auth status` | PASS: `gh` active account **`Dotman-Bei`** (keyring; scopes `repo, workflow, …`). The clone's identity is `Dotman-Bei` with the noreply address |
+| 5 | claude-in-chrome responding | PASS: tab context read, Vercel dashboard opened |
+| — | Vercel logged in (S13) | PASS, read-only: dashboard shows account `dotman-bei`, team **"Heisbei's projects"** (Hobby). `vercel.com/new` lists **`twoweeks` (private)** under the `Dotman-Bei` namespace, so the Vercel GitHub app already has access to it (no install/OAuth step expected) |
+| 6 | computer-use | N-A: not granted |
+| 7 | email inbox | N-A: not granted (signup automation off) |
+| 8 | wallet extension | N-A: not granted (no wallet gate in this pass) |
+| 15 | cross-session env store | PASS: `setx` probe written, read back with `reg query`, then deleted. No secret is issued in this pass |
+
 ## Budget (spec §7, Aevum, tUSD8 has 6 decimals)
 
 | Role | Wallet | tQDAY | tUSD8 |
@@ -63,20 +84,83 @@ Status: pending | approved | done (evidence) | declined | blocked.
 | G6 | **Recycle**, ops:8 step 5: `pnpm --filter agent recycle`. Must end `RECYCLE DONE`. | A | preflight | Bash. Returns the LP/agent/Ada/Ben tUSD8 and tQDAY to the burner owner. | — | Testnet; leftovers stay in the burner owner for a Demo Day re-run (14 Dec). | **done** (see evidence) |
 | G7 | **Evidence gate + commit + push**, ops:8 step 6–7: the manifest's `node -e …` check must print `AEVUM RUN OK <n> txs <commit>`. Commit `deployments/44005.json` + `deployments/44005-run.json` with message `chore(deploy): Aevum testnet deployment and scripted-run evidence`, then `git pull --rebase` and push. | A | preflight | Bash, `git`. Before the commit: `git status` must show only those two files staged; `contracts/broadcast/` and `agent/.env` must not appear. | — | None (public addresses + tx hashes only). Afterwards the orchestrator pulls, re-runs the gate and marks ops:8 done. | **done** (see evidence) |
 
-### Closing: listed only, not runnable in this pass
+### Closing: C1–C3 runnable in this pass (2026-12-10); C4–C8 listed only
 
 | # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
 |---|---|---|---|---|---|---|---|
-| C1 | **Vercel project + production deploy** (ship:13 step 1): root `web`, static export `out`, Node 22, env `NEXT_PUBLIC_NETWORKS=aevum`, `NEXT_PUBLIC_TWOWEEKS_AEVUM`, `NEXT_PUBLIC_POLICY_AEVUM`, `NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM` (from `deployments/44005.json`), `NEXT_PUBLIC_REPO_URL`, optional `NEXT_PUBLIC_WC_PROJECT_ID`. | B (C under this pass's grants) | closing | With Chrome granted later: the Vercel dashboard. Otherwise you do it; I hand you the exact field values. | Your Vercel login (tollgate S13 not probed); importing the GitHub repo. | Public env values only. Needs ops:8 done (G7) and ship:12 (README). | pending |
-| C2 | **Flip the repo public** (ship:13 step 2): `gh repo edit Dotman-Bei/twoweeks --visibility public --accept-visibility-change-consequences`. | A | closing | `gh`. First `gh auth status` (acting account must be `Dotman-Bei`) and the tracked-secret scan `git ls-files \| grep -iE '\.env$\|\.env\.local$\|private\|secret\|keystore'` (expect none), plus a history scan for committed keys. | — (its own consent; irreversible in practice) | Irreversible once indexed. The scan comes first. | pending |
-| C3 | **ship:13 gate**: `PUBLIC` + `200` from `$LIVE_URL/app`, then the orchestrator's commit `chore(release): live on Vercel, repository public` (allow_empty). | A | closing | `gh`, `curl`. | — | None. | pending (needs C1, C2) |
+| C1 | **Vercel project + production deploy** (ship:13 step 1). Exact settings in *C1–C3 plan* below. | A (user's logged-in session; no signup) | closing | `claude-in-chrome` on `vercel.com/new` (import `Dotman-Bei/twoweeks`, set the fields, Deploy), then project Settings (Node 22.x, check the outside-root toggle, Deployment Protection read-only). Bash `curl` without cookies for verification. | None expected. Only if Vercel asks for a GitHub re-auth, an app-install or a code: you click it; I stop there and wait. | Public env values only. A failed build changes nothing public. Production is reachable by anyone once READY (intended). | pending (plan ready) |
+| C2 | **Flip the repo public** (ship:13 step 2): `gh repo edit Dotman-Bei/twoweeks --visibility public --accept-visibility-change-consequences`. | A | closing | Bash + `gh`. Scans first, each shown to you (see *C1–C3 plan*). Then **a separate explicit yes from you**, then the flip, then `gh repo view --json visibility`. | Your second yes, after the scans. | Irreversible in practice: forks, clones and indexers keep whatever is public. Hence the scans and the second yes. | pending (plan ready) |
+| C3 | **ship:13 gate**: `PUBLIC` + `200` from `$LIVE_URL/app`, then the release commit `chore(release): live on Vercel, repository public` (allow_empty; granted by you once C1–C3 verify), `git pull --rebase`, push. Ledger evidence committed alongside. | A | closing | Bash: `gh`, `curl`, `git`. | — | Each push to `main` triggers a new Vercel production build. If one fails (Next's first-build nudge), production stays on the last READY deployment; I report it. | pending (needs C1, C2) |
 | C4 | **Demo video** (required by DoraHacks: `mandatory_video_link`). | — (not mine) | closing | **demo-studio (Step 2.5)** produces and uploads it and resolves `demo video URL` in the submission draft. This ledger only logs the dependency. | demo-studio's own upload consent. | Without it the submission pauses. | dependency: demo-studio |
 | C5 | **Resolve the `TBD-post-build:` lines** in `docs/gates/submission-draft.md` (+ README): addresses, deploy commit, run tx links, the `BelowGuarantee` / `NotEmployer` ×2 / refusal / advance tx links, live URL, repo-public. | A | closing | Bash, from `deployments/44005*.json`. **Outside this pass's commit scope**: needs your explicit scope grant in the closing pass, or the orchestrator/demo-studio does it. | — | None. | pending (needs G7, C1, C2, C4) |
 | C6 | **Fill the DoraHacks BUIDL form** (https://dorahacks.io/hackathon/qday/detail): name, one-liner, description, track *Payroll and Vesting*, `github_url`, `demo_url`, `demo_video_url`, **logo** (an image asset is **not yet produced**: open item for the brand/design step), **tags** (e.g. `layer2:QDay` under infrastructure; event tags AI / Stablecoin / Payments), **`links[]`** (explorer tx links from `44005-run.json`, the deploy-commit tree link). Save as a platform draft. | B (C under this pass's grants) | closing | `claude-in-chrome`, if you grant it in the closing pass; identity re-read of the logged-in DoraHacks account first. Otherwise I prepare a paste-ready sheet and you fill the form. | Your logged-in DoraHacks session; confirm your registration (runsheet item 1). | Opening the form creates a platform draft. | pending |
 | C7 | **Final Submit on DoraHacks**: its own consent, separate from C6. | C | closing | — | **Yours:** press Submit before 2026-12-11 08:00 UTC. | Irreversible-ish; the deadline is firm. | pending |
 | C8 | *(optional, post-Demo Day)* Return the burner owner's leftover tUSD8/tQDAY to an address you name. | A | closing | Bash `cast send --legacy` from the burner. | You give a receiving address (a public address only). | Testnet; zero value. Not before 14 Dec (a re-demo needs the funds). | pending (optional) |
 
+### C1–C3 plan (closing pass, 2026-12-10)
+
+**C1: Vercel project.** Team "Heisbei's projects" → `vercel.com/new` → `Dotman-Bei/twoweeks` → Import.
+
+| Field | Value | Source |
+|---|---|---|
+| Project name | `twoweeks` (Vercel may suffix the `*.vercel.app` domain if the name is taken) | — |
+| Framework Preset | Next.js | user, plan |
+| Root Directory | `web` | user, plan |
+| Install Command | override: `cd .. && pnpm install --frozen-lockfile` | plan ship:13 step 1 |
+| Build Command | default (`pnpm run build` → `next build`; the plan's `pnpm build` is the same) | plan |
+| Output Directory | **leave at the Next.js default** (see deviation note) | — |
+| Node.js Version | **22.x** (Settings → Build and Deployment; if the import form has no field, set it right after the first deploy and redeploy, so the deployment of record runs on 22.x) | user, plan |
+| Include source files outside of the Root Directory in the Build Step | **ON** (Vercel's default; verified, not changed). `web/src/components/landing/Proof.tsx` reads `../deployments/44005-run.json` at build time | user |
+| Env `NEXT_PUBLIC_NETWORKS` | `aevum` | user |
+| Env `NEXT_PUBLIC_TWOWEEKS_AEVUM` | `0xf1409902A4E5d55099C0F371544c931426178aB9` | `deployments/44005.json` |
+| Env `NEXT_PUBLIC_POLICY_AEVUM` | `0x41067a38a18455e1443444559B2bddB1d2436150` | `deployments/44005.json` |
+| Env `NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM` | `5315307` | `deployments/44005.json` |
+| Env `NEXT_PUBLIC_REPO_URL` | `https://github.com/Dotman-Bei/twoweeks` | user |
+| Env `NEXT_PUBLIC_WC_PROJECT_ID` | not set (left empty) | user |
+
+- **Deviation note, Output Directory.** The plan says `out`. `web/next.config.ts` sets `output: "export"`, and Vercel's
+  Next.js preset builds a static export by itself. Forcing the Output Directory to `out` under the Next.js preset is a
+  known cause of the build error `routes-manifest.json couldn't be found`. Recommendation: leave it at the default. If
+  you prefer the plan's literal `out`, I set it, and if the build then fails with that error I report it and ask.
+- **Build quirk.** Next 16.4.3: the first `next build` of a run may fail with `SecurityFatalError` (an upgrade nudge);
+  a retry passes. If the Vercel build fails that way: **one** Redeploy. No `next upgrade`, no code edit. A second failure:
+  stop and report the build log.
+- **pnpm on Vercel.** The repo pins `packageManager: pnpm@10.8.1` (lockfile v9). Vercel picks the pnpm version itself.
+  If the install fails on the pnpm version, I stop and report. No env var or setting is added without your yes.
+- **Verify (READY first):** with Bash `curl`, no cookies: `GET /` and `GET /app` → `200`. The landing HTML contains
+  `0xf1409902A4E5d55099C0F371544c931426178aB9` (case-insensitive) and the Proof section's `E2E PASS`. If production
+  answers **401** (Deployment Protection), I report and **ask** before touching any project setting.
+- **Record:** the production URL (`*.vercel.app`), deployment id (`dpl_…`), Node version, build duration, retry count.
+
+**C2: repo public.** In this order, each output shown to you:
+1. `gh auth status`: active account must be `Dotman-Bei`.
+2. Tracked-secret scan: `git ls-files | grep -iE '\.env$|\.env\.local$|private|secret|keystore'`. Expected: only
+   `*.env.example` files.
+3. History key scan: a node script reads the five `*_PRIVATE_KEY` values from `agent/.env` in memory. It searches the full
+   `git log -p --all` text, plus every commit message, for each value (with and without `0x`, case-insensitive) and prints
+   **only counts per env-var name**, never a value. Expected: 0 for all five.
+4. Personal-data scan, tracked files and history: the user's email address, the local home path (`C:\Users\<user>`,
+   `/c/Users/<user>`, `Users\<user>`), and the **author/committer emails of every commit** (they become public with the
+   repo). Expected: only the noreply address, and no home path. Counts only in this ledger, no personal values.
+5. **Stop for your separate yes.** Then `gh repo edit Dotman-Bei/twoweeks --visibility public
+   --accept-visibility-change-consequences`, confirmed with `gh repo view Dotman-Bei/twoweeks --json visibility`
+   → `PUBLIC`.
+- Any hit in steps 2–4: stop, report the file/commit (never the secret), and ask. No history rewrite without a new decision.
+
+**C3: ship:13 gate + release.**
+1. `gh repo view Dotman-Bei/twoweeks --json visibility --jq .visibility && curl -fsS -o /dev/null -w "%{http_code}\n" "$LIVE_URL/app"`
+   → `PUBLIC` and `200`.
+2. Ledger evidence edit, then `git commit --allow-empty -m "chore(release): live on Vercel, repository public"` (explicit
+   paths for the ledger commit, never `git add -A`), `git pull --rebase`, push, confirmed on `origin/main`.
+3. Recorded here: the production URL, deployment id, dates (UTC), gate output. Never a token.
+
 ## Recommended order
+
+**Closing pass (2026-12-10): C1 → C2 → C3.** C1 runs while the repo is still private. Vercel builds private repos, and if
+the build exposes a problem it gets fixed before anything is public. C2 comes after a live, verified site. C3 needs both.
+Say *run C1*. C2 and C3 each wait for their own go.
+
+**Preflight (done):**
 
 1. **G1** (burners + local prep). It prints the owner address.
 2. **G2**: you send 2.5 tUSD8 + 0.4 tQDAY to that address; I verify arrival on-chain.
