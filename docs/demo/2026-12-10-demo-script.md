@@ -135,8 +135,8 @@ Fallback, announced early if triggered (decision point 15:30 WAT, with the cut d
 | Description | TwoWeeks streams tUSD8 salaries per second on QDay Aevum testnet, with notice pay held in escrow. Firing only starts the notice period, so no employer, owner or AI hiring agent can take it back, and the worker can draw it at once from a pool. This video walks through one recorded on-chain run: the owner's reclaim fails with BelowGuarantee, a prompt-injected agent can only give notice, the agent is frozen after three strikes, and the worker's advance lands in one transaction. Repo: https://github.com/Dotman-Bei/twoweeks · App: https://twoweeks-rust.vercel.app · Built for Aevum Builder Challenge #1, Payroll and Vesting. Testnet, test tokens only. Music attribution: none (music off). |
 | Tags | tUSD8, Aevum, QDay, stablecoin payroll, salary streaming, AI agent, notice period, hackathon, Solidity |
 | Visibility | unlisted |
-| URL | TBD |
-| Verified logged-out | TBD |
+| URL | https://youtu.be/EpPlRbPLl48 |
+| Verified logged-out | yes, 2026-12-10: fresh Playwright Chromium context (no profile, no cookies, no login): oEmbed HTTP 200, watch page title matches, no sign-in or bot wall, player duration 179.86 s, currentTime advanced 0.13 s to 5.15 s in 5 s |
 | Resolves | submission-draft demo video URL |
 
 ## 8 — Status ledger
@@ -150,3 +150,5 @@ Fallback, announced early if triggered (decision point 15:30 WAT, with the cut d
 | 2026-12-10 | recorded (10/10 scenes; S10 is a rendered card; no BLOCKED) | demo-studio |
 | 2026-12-10 | assembled (draft 2, 1080p30, 179.8 s) | demo-studio |
 | 2026-12-10 | QC passed [residuals: S9 flowchart and S4c source small on screen; S5 simulation clip sped 1.8×; captions cover part of the lower page in GitHub/explorer shots; peak −1.2 dBFS] | demo-studio |
+| 2026-12-10 | approved (final cut: draft 2, watched by the user, approved as is) | user |
+| 2026-12-10 | uploaded (https://youtu.be/EpPlRbPLl48; unlisted; verified logged-out) | demo-studio |

@@ -377,3 +377,20 @@ Flip and verification (2026-12-10 ≈09:07 UTC):
   - deploy commit tree https://github.com/Dotman-Bei/twoweeks/tree/e8d7944dfc0fabe5efcdac418aa9820f4e645241.
 - Handoff: ship:13 is done; the orchestrator/guide may mark it done. Next: demo-studio (C4), then C5–C7 in a later
   concierge pass.
+
+### C4: done, 2026-12-10 (demo-studio; user watched draft 2, approved it as is, and gave a separate upload consent)
+
+- **Video:** https://youtu.be/EpPlRbPLl48, **unlisted** on YouTube. Title and description as in the script's §7 publish block; tags
+  as listed there; audience set to "not made for kids"; no music, so no attribution needed.
+- **Uploader:** the user's logged-in YouTube Studio session. The channel name was re-read live before upload: **Emmanuel Bamigboye**
+  (channel id `UCcE4rKzJijOAZRyLyhGqgTw`). The user picked the file in Studio's own file dialog, because the browser tool cannot
+  read files outside the session. The upload is a browser upload, so it is not presented as ToS-clean automation.
+- **Source file:** draft 2, 179.83 s, 1920x1080 at 30 fps, −14.5 LUFS, sha256 prefix `5661eab3d5b6f4a7`. Not committed (git-ignored).
+- **Logged-out check** (fresh Playwright Chromium context, no profile, no cookies, no login), 2026-12-10:
+  - `https://www.youtube.com/oembed?url=https://youtu.be/EpPlRbPLl48&format=json` → **HTTP 200**, title matches;
+  - watch page loads with the right title, no sign-in or bot wall, player duration **179.86 s**, `currentTime` moved 0.13 s → 5.15 s in 5 s of playback.
+  - Studio still showed HD processing at the time of the check; the video played at the available quality.
+- **Resolved** (one commit): `README.md` (the `[Demo video]` header link and the `Demo video:` line under "## Demo"),
+  `docs/gates/submission-draft.md` (`Demo video:`), and the script's §7 URL and logged-out rows plus its status ledger.
+  Other `TBD-post-build:` lines are left for the user.
+- No secrets, wallet keys or account tokens are in this entry or the commit.

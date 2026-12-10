@@ -8,7 +8,7 @@ Draft for the DoraHacks BUIDL form. Lines marked `TBD-post-build:<what>` are fil
 - **Project name:** TwoWeeks
 - **Track:** Payroll and Vesting
 - **One-liner:** Per-second tUSD8 salary streams on QDay Aevum where firing only starts an escrowed notice period, so no employer or AI hiring agent can rug a worker, and the worker can draw that guaranteed notice pay instantly from a liquidity pool.
-- **Demo video:** TBD-post-build:demo-video-url
+- **Demo video:** https://youtu.be/EpPlRbPLl48 (unlisted YouTube, 3:00)
 - **Live app:** TBD-post-build:live-url
 - **Repository (public):** https://github.com/Dotman-Bei/twoweeks (public: TBD-post-build:repo-public)
 - **Team:** solo builder + AI (Claude Code)
