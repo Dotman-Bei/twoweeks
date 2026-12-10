@@ -15,12 +15,12 @@ Guide seat: claude-sonnet-5-5 · standard · high. Started 2026-12-09 15:20 UTC 
 - **Counts on DoraHacks page 2026-12-09:** 114 builds, 846 hackers.
 
 ## Project repo
-- `Dotman-Bei/aevum-builder-challenge-1-2026` (private). Created by the guide 2026-12-09 per `references/repo-bootstrap.md` (event-named; idea-forge Step 4 will rename it to the project slug, record the rename here). Local clone: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\aevum-builder-challenge-1-2026` (sibling of the kit).
+- `Dotman-Bei/aevum-builder-challenge-1-2026` (private). Created by the guide 2026-12-09 per `references/repo-bootstrap.md` (event-named; idea-forge Step 4 will rename it to the project slug, record the rename here). Local clone: `<home>Documents\VIBE CODE\Hackathons\aevum-builder-challenge-1-2026` (sibling of the kit).
 - **RENAMED by idea-forge Step 4 (2026-12-09): `Dotman-Bei/twoweeks` (private, default branch main; description = the one-line solution).** Local folder keeps the old name `aevum-builder-challenge-1-2026` (open workspace); origin points at twoweeks. **Every kickoff REPO field = `Dotman-Bei/twoweeks`.** Old name redirects.
 - Commit identity pinned LOCALLY to `Dotman-Bei <140025488+Dotman-Bei@users.noreply.github.com>`. Global git email is the personal Gmail, so any other clone (e.g. a no-space build clone) must set the noreply identity before its first commit.
 - **Path hazard:** the clone path contains a space ("VIBE CODE"). A prior campaign's Node tool broke on it. This stack also has the starter kit's Makefile and Foundry/pnpm; `make` is NOT installed on this machine. Architect must plan raw `forge`/`pnpm` commands (no `make`) and add a stack row that probes a spaced path; if it fails, build from a no-space clone.
 - Flip to public only at Step 3, consent-gated (DoraHacks requires a public GitHub link).
-- **KIT path correction:** kickoffs' `~/hackathons/build-system` does not exist on this machine. The kit is `C:\Users\bamig\Documents\VIBE CODE\Hackathons\build-system` (sibling of the project repo: `..\build-system`). Every kickoff's KIT line carries the real path.
+- **KIT path correction:** kickoffs' `~/hackathons/build-system` does not exist on this machine. The kit is `<home>Documents\VIBE CODE\Hackathons\build-system` (sibling of the project repo: `..\build-system`). Every kickoff's KIT line carries the real path.
 
 ## Tollgate
 - Report: `docs/tollgate/2026-12-09-tollgate.md` (Step 0a Stage 0, commit e982487). Verdicts: **0a CLEAR · 0 CLEAR · 1 CLEAR · 2 CLEAR on kit rows, gated on C1 (testnet funds) before any deploy/tx task · 2.5 CLEAR on hard rows (row 6 computer-use FAIL: record via ffmpeg gfxcapture + Chrome tools; row 12 ElevenLabs absent) · 3 CLEAR pending its session card.**
