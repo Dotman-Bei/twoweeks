@@ -3,11 +3,14 @@
 import { useEffect, useId, useState } from "react";
 import { useAccount } from "wagmi";
 import { erc20Abi } from "@aevum-kit/aevum";
-import { formatTusd8, parseTusd8, shortAddress, twoWeeksAbi } from "@twoweeks/sdk";
+import { formatTusd8, parseTusd8, shortAddress, streamView, twoWeeksAbi } from "@twoweeks/sdk";
 import type { Address } from "viem";
 import { useContracts, useReader } from "@/lib/chain";
 import type { Network } from "@/lib/env";
+import { useChainClock } from "@/lib/useChainClock";
+import { usePoolStats } from "@/lib/usePoolStats";
 import type { StreamRow } from "@/lib/useStreams";
+import { formatWhen } from "./StreamList";
 import { TxButton } from "./TxButton";
 
 /** The liquidity provider's address, read once from the TwoWeeks contract. */
@@ -56,11 +59,24 @@ interface PoolViewProps {
 
 const DASH = "–";
 
+/** Advances still owed are listed up to this many; the rest are counted. */
+const LISTED = 3;
+
+/** Basis points as a percentage with one decimal: 1250 becomes "12.5%". */
+function percent(bps: bigint): string {
+  const whole = bps / 100n;
+  const tenth = (bps % 100n) / 10n;
+  return tenth === 0n ? `${whole}%` : `${whole}.${tenth}%`;
+}
+
 /** The advance pool: what it holds, what it charges, what is out on loan, and the LP's two controls. */
 export function PoolView({ lp, streams, poolLiquidity, feeBps, net, deployed, onChanged }: PoolViewProps) {
   const { address } = useAccount();
   const isLp = Boolean(address && lp && address.toLowerCase() === lp.toLowerCase());
-  const outstanding = streams.reduce((sum, s) => sum + s.data.owed, 0n);
+  const now = useChainClock();
+  const stats = usePoolStats(streams, poolLiquidity);
+  const owing = streams.filter((s) => s.data.owed > 0n);
+  const money = (v: bigint) => (deployed ? `${formatTusd8(v)} tUSD8` : DASH);
 
   return (
     <div className="ui ui-panel ui-win pv" role="region" aria-label="Liquidity pool">
@@ -82,14 +98,52 @@ export function PoolView({ lp, streams, poolLiquidity, feeBps, net, deployed, on
             <dd>{deployed ? `${feeBps / 100}%` : DASH}</dd>
           </div>
           <div>
+            <dt>Fees earned</dt>
+            <dd>{money(stats.feesEarned)}</dd>
+          </div>
+          <div>
+            <dt>Advanced to date</dt>
+            <dd>{money(stats.advanced)}</dd>
+          </div>
+          <div>
+            <dt>Repaid to date</dt>
+            <dd>{money(stats.repaid)}</dd>
+          </div>
+          <div>
             <dt>Advanced, not yet repaid</dt>
-            <dd>{deployed ? `${formatTusd8(outstanding)} tUSD8` : DASH}</dd>
+            <dd>{money(stats.outstanding)}</dd>
+          </div>
+          <div>
+            <dt>Pool in use</dt>
+            <dd>{deployed ? percent(stats.utilisation) : DASH}</dd>
           </div>
           <div>
             <dt>Liquidity provider</dt>
             <dd className="pv__mono">{lp ? shortAddress(lp) : DASH}</dd>
           </div>
         </dl>
+        {deployed && owing.length > 0 ? (
+          <div>
+            <p className="wv__label">Still to be repaid</p>
+            <dl className="wv__rows">
+              {owing.slice(0, LISTED).map((s) => (
+                <div key={s.id.toString()}>
+                  <dt>
+                    Stream #{s.id.toString()}
+                    <small>Repaid by {formatWhen(streamView(s.data, now).end)}</small>
+                  </dt>
+                  <dd>{formatTusd8(s.data.owed)} tUSD8</dd>
+                </div>
+              ))}
+              {owing.length > LISTED ? (
+                <div>
+                  <dt>{owing.length - LISTED} more {owing.length - LISTED === 1 ? "stream" : "streams"}</dt>
+                  <dd />
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
         {isLp ? <LpControls poolLiquidity={poolLiquidity} onChanged={onChanged} /> : null}
       </div>
     </div>
