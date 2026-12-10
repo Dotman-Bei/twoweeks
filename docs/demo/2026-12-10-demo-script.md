@@ -41,15 +41,15 @@ Tollgate session card for this seat, run 2026-12-10 in this session: row 5 PASS 
 
 | # | item | how to verify | ✓ |
 |---|---|---|---|
-| 1 | App running — the live app, nothing to start locally for browser scenes. Fork run for S8: `bash scripts/e2e-fork.sh` in Git Bash (anvil fork, public dev keys, free, 3–5 min). | `https://twoweeks-rust.vercel.app/` and `/app` respond; `/app` shows "3 streams" and "23 events" after about 10 s; the S8 command has been run once beforehand and ended `E2E PASS` | |
+| 1 | App running — the live app, nothing to start locally for browser scenes. Fork run for S8: `bash scripts/e2e-fork.sh` in Git Bash (anvil fork, public dev keys, free, 3–5 min). | `https://twoweeks-rust.vercel.app/` and `/app` respond; `/app` shows "3 streams" and "23 events" and still shows 23 after 30 s (the live app currently triples the feed to 69 events a few seconds after load, an overlapping-poll bug in `web/src/lib/useAuditFeed.ts` that the user has been told about; S3, S5, S6 and S7 are not recorded on the buggy build); the S8 command has been run once beforehand and ended `E2E PASS` | |
 | 2 | Demo data — the real Aevum run in `deployments/44005-run.json` (22 txs, deploy commit `e8d7944`). No new transactions are broadcast. Explorer tx pages used: BelowGuarantee `0x49cde6…c884`, NotEmployer `0x8a9177…fe7` and `0xa6f975…d417`, refused sweep `0xc02c13…3d52`, advance `0x28bb48…bdf3` (full hashes in the README Demo table). | each URL loads on `explorer-test.qday.info` and shows the expected status (Fail / Success) and error name; the app feed lists the matching rows | |
 | 3 | Wallet state — N/A: no wallet scene. No wallet is connected, no extension is loaded, no key is read. Burner keys stay only in `C:\dev\twoweeks-ops\agent\.env` and are not opened. | Playwright launches with a fresh temp profile and no extensions; "Connect wallet" is never clicked | |
 | 4 | Browser hygiene — Playwright's own Chromium (not the user's Chrome, whose profile holds MetaMask), fresh temp profile, 1920×1080 viewport, 100% zoom, no bookmarks bar, no extensions | a probe frame shows no extension icons, no personal tabs, no profile avatar | |
-| 5 | Desktop hygiene — Windows focus-assist on (do not disturb); the S8 terminal is a dedicated window with a unique title, started from the repo root, cleared, no `.env` open or `cat`ed, VS Code and other editors not in the capture; only that window is captured (`gfxcapture` by title, found at runtime) | no `.env`/key text in the S8 window before and after; QC frame scan | |
+| 5 | Desktop hygiene — Windows focus-assist on (do not disturb); the S8 terminal is a dedicated Git Bash window with a unique title, started in `C:\dev\twoweeks-ops` (pulled first), `PS1='$ '`, cleared, no `.env` open or `cat`ed, VS Code and other editors not in the capture; only that window is captured (`gfxcapture` by title, found at runtime). The Windows username and home path must not appear anywhere (prompt, title bar, tool output such as forge/anvil/pnpm paths). | a dry run of the S8 command with output saved to a scratch file and searched for the username and home path (zero hits) before the take; no `.env`/key text in the S8 window before and after; QC frame scan | |
 | 6 | Capture toolchain — tollgate card above is green except row 6 (accepted) | this session's card, 2026-12-10; report `docs/tollgate/2026-12-09-tollgate.md` | |
 | 7 | Assets — title text "TwoWeeks · notice pay no one can take back"; logo from the app header; outro: repo URL `github.com/Dotman-Bei/twoweeks` + QR (generated locally), live app URL, "Payroll and Vesting · Aevum testnet (44005)"; no music | files exist under git-ignored `demo/assets/` | |
 
-**Downloads this production needs (each one waits for your yes; none has been made):** Kokoro stack — `pip install kokoro soundfile` with CPU PyTorch (about 200 MB), Kokoro-82M weights from Hugging Face (about 330 MB), and the espeak-ng Windows MSI (about 15 MB, GitHub release); Remotion 4.0.487 packages plus Chrome Headless Shell (about 150 MB) and Playwright Chromium (about 150 MB), all into git-ignored folders under `demo/`. Fallback if you decline Kokoro: the clean screen recording with captions and no narration.
+**Downloads this production needs (APPROVED by the user 2026-12-10, into git-ignored `demo/` folders only, official sources only; stop and ask if any step wants an account, token or payment):** Kokoro stack — `pip install kokoro soundfile` with CPU PyTorch (about 200 MB), Kokoro-82M weights from Hugging Face (about 330 MB), and the espeak-ng Windows MSI (about 15 MB, GitHub release); Remotion 4.0.487 packages plus Chrome Headless Shell (about 150 MB) and Playwright Chromium (about 150 MB), all into git-ignored folders under `demo/`. Fallback if you decline Kokoro: the clean screen recording with captions and no narration.
 
 ## 3 — Shot list
 
@@ -58,17 +58,19 @@ Tollgate session card for this seat, run 2026-12-10 in this session: row 5 PASS 
 | S1 | 15 | `/` landing hero, slow scroll; title card overlay for the first 3 s | S1 "A salary stream…" | screencast | — | hero headline "Salary streams with notice pay" visible; no wallet UI | 3 | |
 | S2 | 16 | `/` scroll through the how-it-works and guarantee sections (hire → stream → notice → advance → settle) | S2 "Here, firing only…" | screencast | — | the five-step flow is on screen at the end of the take | 3 | |
 | S3 | 18 | `/app` worker view: wait for "3 streams, 0 running"; open one stream (`?stream=1`) to show paid so far and "guaranteed until"; then the owner/agent card (budget 1.2, strikes 3 of 3, Frozen) | S3 "This is the…" | screencast | — | header shows "3 streams"; the agent card shows "3 of 3" and Frozen; the take states it is a recorded run (caption) | 3 | |
-| S4 | 24 | **Money shot.** README Demo-table row (step 5) with the BelowGuarantee link highlighted, then the explorer page for tx `0x49cde6…c884`: status Fail, error `BelowGuarantee`, from the owner, to TwoWeeks | S4 "Now the money…" | screencast | — | explorer shows the tx status as failed/reverted and the text `BelowGuarantee` | 3 | |
+| S4 | 24 | **Money shot.** (a, about 6 s) README Demo table, step-5 row "Failed `BelowGuarantee`", highlighted: the repo's own decoding of the run evidence. (b, about 12 s) explorer page for tx `0x49cde6…c884`: status error / "execution reverted", method `reclaim`, revert data `0x2111fd34…` (the explorer does not print the error name: the contract is unverified there). On-screen label over this frame: "0x2111fd34 = BelowGuarantee(uint256), from the contract source". (c, about 6 s) `contracts/src/TwoWeeks.sol` line 66 at the deploy commit `e8d7944` on GitHub, showing `error BelowGuarantee(uint256 reclaimable);`, which is where that label comes from. | S4 "Now the money…" | screencast | — | both in frame during the scene: the README row naming `BelowGuarantee` AND the explorer's failed status with method `reclaim` and the `0x2111fd34` data; the label is on screen; source line 66 visible | 3 | |
 | S5 | 20 | explorer tx `0x8a9177…fe7` (NotEmployer, failed), then `/app` console: "Fill in a payroll redirect" → "Simulate the instruction" → "Would be refused: only the owner can move the policy's money" (read-only `eth_call`, nothing sent) | S5 "Now the prompt…" | screencast | — | the console result shows "Refused" and the quoted reason; explorer shows failed `NotEmployer` | 3 | |
 | S6 | 18 | `/app` audit feed: scroll to the refusal rows (sweep, rate cap, minimum notice) and the "frozen" row; the strikes 3 of 3 badge | S6 "Two more out-of-bounds…" | screencast | — | feed shows the three Refused rows and the freeze, each with its explorer link | 3 | |
 | S7 | 20 | explorer tx `0x28bb48…bdf3` (Ada's advance, 0.243 tUSD8, Success), then the app feed row for the advance and the pool card (fee 1%) | S7 "Back to Ada…" | screencast | — | explorer shows Success and the transfer amount 0.243; feed row present | 3 | |
-| S8 | 20 | terminal window: `bash scripts/e2e-fork.sh` on the local anvil fork, sped up with an on-screen "fork run, sped up" label; ends on the conservation line and `E2E PASS` | S8 "You can rerun…" | gfxcapture | — | window text shows `E2E PASS`; no private key or `.env` text visible | 3 | |
+| S8 | 20 | terminal window (Git Bash/mintty, unique window title, neutral prompt `PS1='$ '`, cleared) run from `C:\dev\twoweeks-ops` after a `git pull`: `bash scripts/e2e-fork.sh` on the local anvil fork, sped up with an on-screen "fork run, sped up" label; ends on the conservation line and `E2E PASS` | S8 "You can rerun…" | gfxcapture | — | window text shows `E2E PASS`; no private key or `.env` text visible; **no Windows username or home path in frame** (prompt, title bar, tool output) | 3 | |
 | S9 | 15 | `github.com/Dotman-Bei/twoweeks` README: the mermaid flowchart, the contract-addresses table, the deploy-commit line | S9 "The README has…" | screencast | — | flowchart and addresses table both rendered in frame | 3 | |
 | S10 | 14 | outro card: repo URL + QR, live app URL, "Payroll and Vesting · Aevum testnet 44005" over a slow landing frame | S10 "Contractors paid…" | screencast | — | URL and QR legible; no secret | 3 | |
 
 Sum: 15+16+18+24+20+18+20+20+15+14 = **180 s** (target 180, within ±10%).
 
-**OPTIONAL scene O1 (not in the 180 s; off unless you say yes):** a fresh live action on Aevum so the worker's per-second counter ticks on camera. The existing run's streams have all ended, so the video honestly shows a *recorded* run, and S3 says so. O1 would be a burner owner funding one new 0.6-tUSD8-class stream (approve + `createStream`, plus a `withdraw` at the end): about 3 transactions, an estimated well under 0.001 tQDAY in gas at 1 gwei (I would measure it with a simulation before asking), and about 0.3–0.6 tUSD8 of escrow that comes back after the notice window ends. It needs the burner `.env` read locally and your explicit yes with the final gas figure. **My recommendation: skip it.** It adds risk and time against an 18:00 WAT cut for one extra visual, and the recorded-run evidence already covers every claim.
+Every scene's gate also includes: no Windows username or home path in frame (hard fail).
+
+**OPTIONAL scene O1 — SKIPPED by the user's decision (2026-12-10); kept here for the record only:** a fresh live action on Aevum so the worker's per-second counter ticks on camera. The existing run's streams have all ended, so the video honestly shows a *recorded* run, and S3 says so. O1 would be a burner owner funding one new 0.6-tUSD8-class stream (approve + `createStream`, plus a `withdraw` at the end): about 3 transactions, an estimated well under 0.001 tQDAY in gas at 1 gwei (I would measure it with a simulation before asking), and about 0.3–0.6 tUSD8 of escrow that comes back after the notice window ends. It needs the burner `.env` read locally and your explicit yes with the final gas figure. **My recommendation: skip it.** It adds risk and time against an 18:00 WAT cut for one extra visual, and the recorded-run evidence already covers every claim.
 
 ## 4 — Narration script
 
@@ -76,13 +78,13 @@ Sum: 15+16+18+24+20+18+20+20+15+14 = **180 s** (target 180, within ±10%).
 words: 33 · planned: 14s @ ~2.4 w/s · tone: calm, direct, a little ominous on "next block" · gloss: TwoWeeks → "two weeks"
 
 **S2** — Here, firing only starts a notice period. Every stream locks that notice pay in escrow when the job begins, and nobody can pull it back: not the employer, not the owner, not the agent. That is the whole flow: hire, stream, notice, advance, settle.
-words: 43 · planned: 18s @ ~2.4 w/s · tone: confident, even pace · gloss: escrow → "ES-kro"
+words: 44 · planned: 18s @ ~2.4 w/s · tone: confident, even pace · gloss: escrow → "ES-kro"
 
 **S3** — This is the live app, reading the chain with no wallet. Everything you will see is from one recorded run on the Aevum testnet: three streams, an agent with a budget and a strike counter, and a pool that funds advances.
 words: 41 · planned: 17s @ ~2.4 w/s · tone: plain, informative · gloss: Aevum → "AY-vum"; testnet → "test-net"
 
 **S4** — Now the money shot. The owner opens a stream to Ben, then tries to take the whole deposit back. The transaction is mined, and it fails. BelowGuarantee. The contract will not let the escrow drop below the notice pay that Ben is owed, even for the person who funded it.
-words: 50 · planned: 21s @ ~2.4 w/s · tone: the emphasis of the video; a beat of silence after "it fails" · gloss: BelowGuarantee → "below guarantee"
+words: 50 · planned: 21s @ ~2.4 w/s · tone: the emphasis of the video; a beat of silence after "it fails" · gloss: BelowGuarantee → "below guarantee". Timing: "BelowGuarantee" is spoken while the README row and the labelled explorer frame are on screen; the words never claim the explorer prints the error name.
 
 **S5** — Now the prompt injection: fire everyone, and send the payroll to an address ending bad zero. The agent can only give notice. The sweep is refused, and both direct claw-backs fail on chain as NotEmployer. Here is the same attack, simulated read-only in the app.
 words: 45 · planned: 19s @ ~2.4 w/s · tone: brisk, matter-of-fact · gloss: NotEmployer → "not employer"; bad0 → "bad zero"
@@ -102,7 +104,7 @@ words: 31 · planned: 13s @ ~2.4 w/s · tone: matter-of-fact, honest · gloss: �
 **S10** — Contractors paid in stablecoins, and AI agents that hire them, need a notice period that code enforces. TwoWeeks is that primitive, and the pool's lender earns the fee. Payroll and Vesting track, on Aevum.
 words: 34 · planned: 14s @ ~2.4 w/s · tone: closing, confident, slower on the last line · gloss: stablecoins → "stable-coins"
 
-Total narration: 402 words, about 167 s at the planning rate, leaving about 13 s of breathing room across the 180 s cut. Authoritative timing is audio-first from the engine.
+Total narration: 403 words, about 168 s at the planning rate, leaving about 13 s of breathing room across the 180 s cut. Authoritative timing is audio-first from the engine.
 
 ## 5 — Assembly plan
 
@@ -118,7 +120,7 @@ Fallback, announced early if triggered (decision point 15:30 WAT, with the cut d
 | text legible at 1080p | | | |
 | captions present + synced | | | |
 | no capture yellow border | | | |
-| no secret / no address that shouldn't be on screen | | | |
+| no secret / no address that shouldn't be on screen | | | hard fail also on any Windows username or home path, checked in every scene (S8 especially) |
 | per-scene duration within budget | | | |
 | total duration within ±10% | | | |
 | audio present, loudness sane | | | |
@@ -141,3 +143,5 @@ Fallback, announced early if triggered (decision point 15:30 WAT, with the cut d
 | date | event | by |
 |---|---|---|
 | 2026-12-10 | scripted | demo-studio |
+| 2026-12-10 | approved (weights as proposed; recorded run accepted; O1 skipped; downloads approved; two required edits below) | user |
+| 2026-12-10 | superseded-edit (S4 visual and gate rewritten: the explorer prints only raw revert data `0x2111fd34` for `BelowGuarantee`, and a reverted tx emits no log, so no audit-feed row exists for it; the label cites the contract source. S8 and the QC row: no Windows username or home path, fork run from `C:\dev\twoweeks-ops`) | demo-studio |

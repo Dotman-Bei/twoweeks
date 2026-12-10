@@ -25,3 +25,15 @@ web/shots/
 shots/
 
 .DS_Store
+
+# demo-studio: captures, audio, frames and renders are never committed (code under demo/src is)
+demo/node_modules/
+demo/.venv/
+demo/captures/
+demo/audio/
+demo/frames/
+demo/out/
+demo/assets/
+demo/.cache/
+demo/tmp/
+demo/public/
