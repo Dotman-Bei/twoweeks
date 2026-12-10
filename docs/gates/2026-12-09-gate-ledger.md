@@ -532,7 +532,7 @@ The testnet explorer's contract verifier is broken, so the contracts don't show 
 
 - **Contracts:** Solidity 0.8.24 with OpenZeppelin 5.1.0. `TwoWeeks.sol` handles the streams, escrowed notice, withdrawals, the advance pool and the EIP-712 signed advance. `HiringPolicy.sol` is the agent's bounded employer, funded with one EIP-3009 signature. There is no admin, no pause and no upgrade.
 - **Tests:** Foundry unit, fuzz and invariant suites. They check conservation of funds, no credit risk, escrow covering the guarantee, pool books balancing, and the budget cap across hire, fire and rehire.
-- **Agent:** a command-line agent with a deterministic parser. A deterministic parser decides every action; an optional LLM front-end only rewrites free text into the parser's grammar. Its key stays in a local, git-ignored file.
+- **Agent:** a command-line agent. A deterministic parser decides every action; an optional LLM front-end only rewrites free text into the parser's grammar. Its key stays in a local, git-ignored file.
 - **Web app:** Next.js static export with wagmi, viem and RainbowKit. `/app` reads the chain without a wallet and shows an on-chain audit feed.
 - **Built on** the Aevum starter kit (MIT, credited).
 
@@ -586,3 +586,25 @@ The testnet explorer's contract verifier is broken, so the contracts don't show 
 - **Production deploy recorded:** `dpl_Gp4y3Hz8RmgumhPXeLHnWhrj3HAa`. It is the C5 commit cfd581d: READY, Production, Current, Node.js 22.x, 20 s.
   The curl re-check without cookies: `/` 200, `/app` 200, landing HTML has the TwoWeeks address ×2 and "E2E PASS" ×2.
 - No secrets, keys, tokens or contact details are in this entry or the commit.
+
+### C6 follow-up: build #53971 edited once, 2026-12-10 (user go: one bounded attempt)
+
+- **Before:** Manage Submission read "This submission is under review". The API showed `review_status: 1`, `tech_trees: [0]`,
+  `infrastructure_tags: []` and `other_infrastructures: []`.
+- **Edit path:** build page, then the gear, then **Edit Build**. In **Edit Tags** (category Crypto / Web3):
+  - Stablecoins, Payments and Crypto-AI were picked from the dropdown option.
+  - Solidity and Foundry were added with Enter, because the dropdown showed "No available options".
+  - Layer-2 `QDay` was added with Enter.
+  - After **Done**, the edit form showed all six tag chips. After the C6 create, it had shown only Crypto / Web3.
+- **Description:** in the Agent bullet, only " with a deterministic parser" was deleted. It now reads "a command-line agent. A deterministic
+  parser decides every action; an optional LLM front-end …". Total text went 3427 → 3399 chars, exactly the 28 deleted.
+  The sheet's Markdown above was updated to match.
+- **Untouched:** Contact Info, track, links and logo.
+- **Save:** one `PATCH /api/v1/hub/buidls/v2/53971`, which returned 200.
+- **After reload of the public page:**
+  - The page shows the tags Crypto / Web3, Stablecoins, Payments, Crypto-AI, Solidity, Foundry, QDay.
+  - The API shows `infrastructure_tags: [290, 291, 114]` (the three preset domains) and `other_infrastructures:
+    ["category:Solidity", "category:Foundry", "layer2:QDay"]`.
+  - Links stay at 14, and the video and logo are unchanged.
+- **Status after:** unchanged. "This submission is under review", `review_status: 1`, track Payroll and Vesting.
+- No retry was needed, and nothing else was touched. No secrets or contact details are in this entry.
