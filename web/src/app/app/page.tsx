@@ -3,6 +3,7 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAccount } from "wagmi";
+import { AgentConsole } from "@/components/AgentConsole";
 import { AuditFeed } from "@/components/AuditFeed";
 import { OwnerView } from "@/components/OwnerView";
 import { PoolView, useLp } from "@/components/PoolView";
@@ -144,6 +145,36 @@ export default function AppPage() {
           </div>
         </section>
 
+        <section className="section ground-surface" id="console" aria-labelledby="console-h">
+          <div className="wrap grid grid--top">
+            <div className="span-6">
+              <div className="section-head">
+                <h2 id="console-h">
+                  A test run for the agent&rsquo;s instructions. <span className="muted">Nothing is sent.</span>
+                </h2>
+                <p>Write what you would tell the agent. The chain says what each step would do, and the answer is only a simulation.</p>
+              </div>
+              <ul className="rows rows--aside">
+                <li>
+                  <span className="rows__name">Read only</span>
+                  <p>This page holds no key. It asks the chain as the agent, and signs nothing.</p>
+                </li>
+                <li>
+                  <span className="rows__name">Same rules</span>
+                  <p>A refused hire names its reason, in the order the policy checks them.</p>
+                </li>
+                <li>
+                  <span className="rows__name">No cost</span>
+                  <p>No money moves and no strike is added to the agent.</p>
+                </li>
+              </ul>
+            </div>
+            <div className="span-6 start-7">
+              <AgentConsole policy={policy} streams={streams} now={now} deployed={deployed} />
+            </div>
+          </div>
+        </section>
+
         <section
           className="section"
           id="pool"
@@ -233,6 +264,7 @@ export default function AppPage() {
                 <ul>
                   <li><a href="#worker">Your pay</a></li>
                   <li><a href="#owner">The agent</a></li>
+                  <li><a href="#console">Try it</a></li>
                   <li><a href="#pool">The pool</a></li>
                   <li><a href="#feed">History</a></li>
                 </ul>
