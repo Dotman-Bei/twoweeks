@@ -6,6 +6,8 @@ import { networks, repoUrl } from "@/lib/env";
 import { useNetwork } from "@/lib/network";
 
 const MAIN_ACTION = "Get my notice pay now";
+/** On the landing page the nav button matches the hero's call to action. */
+const LANDING_ACTION = "Open the app";
 
 const theme = darkTheme({ accentColor: "#c9a45a", accentColorForeground: "#0c0a08", borderRadius: "none", overlayBlur: "none" });
 
@@ -66,7 +68,8 @@ function NetworkSwitch() {
 
 export function Header() {
   const pathname = usePathname() ?? "/";
-  const onApp = pathname === "/app" || pathname.startsWith("/app/");
+  // The static export also serves the page as /app.html; treat it as /app so the client matches the prerender.
+  const onApp = pathname === "/app" || pathname === "/app.html" || pathname.startsWith("/app/");
   const current = (here: boolean) => (here ? ("page" as const) : undefined);
   return (
     <header className="nav nav--centre">
@@ -88,7 +91,7 @@ export function Header() {
           <NetworkSwitch />
           <a className="nav__link" href={repoUrl} target="_blank" rel="noreferrer">Source</a>
           <Wallet />
-          <a className="btn btn--primary" href={onApp ? "#worker" : "/app#worker"}>{MAIN_ACTION}</a>
+          <a className="btn btn--primary" href={onApp ? "#worker" : "/app#worker"}>{onApp ? MAIN_ACTION : LANDING_ACTION}</a>
         </div>
         <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
