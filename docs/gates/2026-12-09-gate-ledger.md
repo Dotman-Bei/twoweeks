@@ -88,7 +88,7 @@ Status: pending | approved | done (evidence) | declined | blocked.
 
 | # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
 |---|---|---|---|---|---|---|---|
-| C1 | **Vercel project + production deploy** (ship:13 step 1). Exact settings in *C1–C3 plan* below. | A (user's logged-in session; no signup) | closing | `claude-in-chrome` on `vercel.com/new` (import `Dotman-Bei/twoweeks`, set the fields, Deploy), then project Settings (Node 22.x, check the outside-root toggle, Deployment Protection read-only). Bash `curl` without cookies for verification. | None expected. Only if Vercel asks for a GitHub re-auth, an app-install or a code: you click it; I stop there and wait. | Public env values only. A failed build changes nothing public. Production is reachable by anyone once READY (intended). | pending (plan ready) |
+| C1 | **Vercel project + production deploy** (ship:13 step 1). Exact settings in *C1–C3 plan* below. | A (user's logged-in session; no signup) | closing | `claude-in-chrome` on `vercel.com/new` (import `Dotman-Bei/twoweeks`, set the fields, Deploy), then project Settings (Node 22.x, check the outside-root toggle, Deployment Protection read-only). Bash `curl` without cookies for verification. | None expected. Only if Vercel asks for a GitHub re-auth, an app-install or a code: you click it; I stop there and wait. | Public env values only. A failed build changes nothing public. Production is reachable by anyone once READY (intended). | **done** (see evidence): https://twoweeks-rust.vercel.app |
 | C2 | **Flip the repo public** (ship:13 step 2): `gh repo edit Dotman-Bei/twoweeks --visibility public --accept-visibility-change-consequences`. | A | closing | Bash + `gh`. Scans first, each shown to you (see *C1–C3 plan*). Then **a separate explicit yes from you**, then the flip, then `gh repo view --json visibility`. | Your second yes, after the scans. | Irreversible in practice: forks, clones and indexers keep whatever is public. Hence the scans and the second yes. | pending (plan ready) |
 | C3 | **ship:13 gate**: `PUBLIC` + `200` from `$LIVE_URL/app`, then the release commit `chore(release): live on Vercel, repository public` (allow_empty; granted by you once C1–C3 verify), `git pull --rebase`, push. Ledger evidence committed alongside. | A | closing | Bash: `gh`, `curl`, `git`. | — | Each push to `main` triggers a new Vercel production build. If one fails (Next's first-build nudge), production stays on the last READY deployment; I report it. | pending (needs C1, C2) |
 | C4 | **Demo video** (required by DoraHacks: `mandatory_video_link`). | — (not mine) | closing | **demo-studio (Step 2.5)** produces and uploads it and resolves `demo video URL` in the submission draft. This ledger only logs the dependency. | demo-studio's own upload consent. | Without it the submission pauses. | dependency: demo-studio |
@@ -288,3 +288,35 @@ Balances after: owner 0.279853617 tQDAY / 2.0 tUSD8; agent 0.05 / 0; LP 0.03 / 0
 - Committed **`7f21d9e97741a5c4a9087631ee8b320a1be050dd`** `chore(deploy): Aevum testnet deployment and scripted-run evidence`, containing only `deployments/44005.json` + `deployments/44005-run.json`; pushed after `git pull --rebase`; confirmed on `origin/main`.
 - Handoff to the orchestrator: pull, re-run the ops:8 gate, mark ops:8 done. Unblocks ship:13 (C1–C3) and resolves the submission draft's address / commit / tx TBDs (C5).
 - Burner state for a Demo Day re-run (14 Dec): owner `0x82Df9c520594Af0e8789eE8Eb72285F39d8DC3E4` holds 2.5 tUSD8 + ≈0.394 tQDAY; keys only in `C:\dev\twoweeks-ops\agent\.env`. A re-run needs a fresh deployment (G4) and, after the deploy, a role top-up (G3) because the roles hold only dust. Each is a fresh consent.
+
+### C1: done, 2026-12-10 (user go: "run C1")
+
+- **Production URL: https://twoweeks-rust.vercel.app**. Vercel project `twoweeks`, team "Heisbei's projects" (Hobby),
+  Git source `Dotman-Bei/twoweeks` @ `main`.
+- **Deployment of record: `dpl_9kRL5qHgyp4vwrRnAkA7jaqwW2K2`** (Production, READY, ≈08:49–08:50 UTC, build 1m 7s, source
+  commit `e7882b3`, Node.js 22.x, built **without** the build cache).
+- Settings as approved: Next.js preset, Root Directory `web`, Install Command `cd .. && pnpm install --frozen-lockfile`,
+  Build Command and Output Directory at default, Node.js **22.x**, "Include files outside the root directory in the
+  Build Step" **Enabled** (Vercel's default, verified). Env vars (Production + Preview): `NEXT_PUBLIC_NETWORKS`,
+  `NEXT_PUBLIC_TWOWEEKS_AEVUM`, `NEXT_PUBLIC_POLICY_AEVUM`, `NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM`, `NEXT_PUBLIC_REPO_URL`. The
+  values listed in the C1 plan were compared in the form before Deploy (5/5 exact). `NEXT_PUBLIC_WC_PROJECT_ID` is not set.
+  Vercel's default "Sensitive" flag on new env vars was left as it was, not changed.
+- Sequence:
+  1. Import + Deploy. Vercel asked for **identity verification (passkey)**; **the user completed it**, then the first
+     deployment (`twoweeks-8g6jbsc18-heisbei-s-projects.vercel.app`) built READY on Vercel's default Node **26.x**.
+     The first build passed, with no `SecurityFatalError` and no retry needed.
+  2. Settings → Build and Deployment → Node.js Version **26.x → 22.x**, saved. Then Redeploy (Production, build cache
+     off) → `dpl_9kRL5qHgyp4vwrRnAkA7jaqwW2K2`, READY. Its Deployment Settings panel shows Node.js 22.x.
+- Build log: pnpm v10.8.1 (Vercel detected it from `packageManager`), "Scope: all 6 workspace projects", Next.js 16.4.3
+  (Turbopack), routes `/`, `/_not-found`, `/app` all static. One warning: pnpm "Ignored build scripts: bufferutil,
+  keccak, utf-8-validate" (native optional add-ons; no effect on a static export).
+- Deployment Protection: "Standard Protection" (previews only). Production answers without auth. Not changed.
+- Verification (Bash `curl`, no cookies, 2026-12-10 ≈08:52 UTC):
+  - `GET /` → `200 text/html` (82,089 B); `GET /app` → `200 text/html` (60,588 B); `Server: Vercel`.
+  - Landing HTML: `0xf1409902A4E5d55099C0F371544c931426178aB9` ×2, `E2E PASS` ×2 (Proof section, read from
+    `deployments/44005-run.json` at build time).
+  - The `/app` JS bundles (17 chunks) contain the policy address, the TwoWeeks address, `5315307` and the repo URL,
+    so all four values were applied at build time.
+- Note for C3: the project has "Skip deployments when there are no changes to the root directory or its dependencies"
+  **Enabled** (Vercel's default). Ledger-only or empty commits are expected to be skipped, leaving
+  `dpl_9kRL5qHgyp4vwrRnAkA7jaqwW2K2` as production.
